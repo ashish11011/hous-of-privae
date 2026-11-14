@@ -1,12 +1,12 @@
 "use client";
 import { useEffect } from "react";
-import { useSession } from "next-auth/react";
+import { useAccountSession } from "@/lib/auth/authProvider";
 import { userWishlistStore } from "@/src/hepler/store/zustand";
 import { accountRequest } from "./shared";
 import { toast } from "sonner";
 const ownerKey = "hop-wishlist-owner";
 export default function AccountSync() {
-  const { data: session, status } = useSession();
+  const { data: session, status } = useAccountSession();
   const userId = (session as { id?: string } | null)?.id;
   useEffect(() => {
     if (status === "loading") return;

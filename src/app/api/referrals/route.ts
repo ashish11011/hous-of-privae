@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { cookies } from "next/headers";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import { db } from "@/lib/db";
 import { accountReferral } from "@/db/accountSchema";
 import { eq } from "drizzle-orm";
@@ -24,7 +23,7 @@ export async function POST(req: Request) {
       .parse(await req.json());
     const jar = await cookies();
     if (input.claim) {
-      const session = await getServerSession(authOptions);
+      const session = await getStoreSession();
       if (!session?.id) return accountJson({ success: false }, 401);
       const cookie = jar.get(REFERRAL_COOKIE)?.value;
       const claimed = cookie

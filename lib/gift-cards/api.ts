@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { CheckoutError } from "@/lib/payments/checkout-error";
@@ -14,7 +13,7 @@ export function giftCardJson(data: unknown, status = 200) {
 export async function giftCardApi(
   action: (userId: string) => Promise<unknown>,
 ) {
-  const session = await getServerSession(authOptions);
+  const session = await getStoreSession();
   if (!session?.id)
     return giftCardJson(
       { success: false, msg: "Sign in to manage or use gift cards." },

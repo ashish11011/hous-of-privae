@@ -2,14 +2,13 @@ import { Button } from "@/components/ui/button";
 import { getUserOrderData } from "@/src/hepler";
 import Link from "next/link";
 import React from "react";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 const page = async () => {
-  const session = await getServerSession(authOptions);
+  const session = await getStoreSession();
   if (!session?.email) {
     redirect("/auth/login?callbackUrl=/orders");
   }

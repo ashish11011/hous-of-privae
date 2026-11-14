@@ -6,7 +6,7 @@ The dashboard follows the supplied `haus-refined-charm` account UI: Cormorant Ga
 
 `db/accountSchema.ts`, exported by `db/schema.ts`, declares the account, atelier, referral and Circle tables, indexes and constraints. **No application migration files were generated and no application database migrations were run.** These declarations need to be applied separately before the new features become available. The API returns a temporary-unavailable response while the account tables are absent. Existing checkout retains the previous loyalty rules until the Circle tables exist.
 
-No new environment variables are required. Referral cookies use the existing stable server-only `GIFT_CARD_ENCRYPTION_KEY` or `NEXTAUTH_SECRET`; authentication, Razorpay and SES retain their existing configuration.
+Referral cookies use the stable server-only `GIFT_CARD_ENCRYPTION_KEY`. See the [Clerk setup guide](clerk-cutover.md) for authentication configuration.
 
 ## Programme rules
 

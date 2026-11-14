@@ -1,12 +1,11 @@
-import { authOptions } from "@/lib/auth/auth";
-import { getServerSession } from "next-auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import { redirect } from "next/navigation";
 import WishlistClient from "./WishlistClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function WishlistPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getStoreSession();
 
   if (!session?.email) {
     redirect("/auth/login?callbackUrl=/my-wishlist");

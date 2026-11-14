@@ -14,7 +14,7 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
-import { Signout } from "@/src/hepler/auth";
+import { useAccountSession } from "@/lib/auth/authProvider";
 import { userWishlistStore } from "@/src/hepler/store/zustand";
 import AccountGiftCards from "@/components/gift-cards/AccountGiftCards";
 import AddressBook from "@/components/account/AddressBook";
@@ -75,6 +75,7 @@ export default function ProfileDashboard({
   appointments: { id: string; service: string; scheduled: string }[];
   isAdmin?: boolean;
 }) {
+  const { signOut } = useAccountSession();
   const [tab, setTab] = useState<Tab>("overview");
   const [name, setName] = useState(
     userData.name || userData.email.split("@")[0] || "Friend",
@@ -174,7 +175,7 @@ export default function ProfileDashboard({
               )}
               <button
                 type="button"
-                onClick={Signout}
+                onClick={signOut}
                 className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.15em] border border-white/30 px-4 py-2 hover:bg-white/10"
               >
                 <LogOut size={14} />

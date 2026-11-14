@@ -15,7 +15,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { useState } from "react";
-import { useSession } from "next-auth/react";
+import { useAccountSession } from "@/lib/auth/authProvider";
 import NotificationBar from "../navbar/notificationBar";
 import SearchDialog from "./SearchDialog";
 import ShoppingPanel from "./ShoppingPanel";
@@ -48,7 +48,7 @@ export default function NavBar({
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const { status: sessionStatus } = useSession();
+  const { status: sessionStatus } = useAccountSession();
   const pathname = usePathname();
   const router = useRouter();
   const cartCount = useStore((state) =>

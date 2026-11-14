@@ -1,11 +1,9 @@
 import React from "react";
 import { CartSheet } from "../cart/cartSheet";
 import Link from "next/link";
-import { getServerSession } from "next-auth";
 import { NavBarDropdown } from "./dripdownMenu";
-import { authOptions } from "@/lib/auth/auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import { LogIn, SearchIcon } from "lucide-react";
-import { getUserByEmail } from "@/lib/auth/getUserTypeFromEmail";
 
 const NavBarClient = () => {
   return (
@@ -28,12 +26,11 @@ const NavBarClient = () => {
 export default NavBarClient;
 
 async function NavbarUserMenu() {
-  const session = await getServerSession(authOptions);
+  const session = await getStoreSession();
   if (session) {
-    const userData = await getUserByEmail(session?.email);
     return (
       <div className=" z-50">
-        <NavBarDropdown userName={userData?.name} />
+        <NavBarDropdown userName={session.user.name} />
       </div>
     );
   }

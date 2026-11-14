@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { user } from "@/db/userSchema";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import { getLoyaltyAvailability } from "@/lib/loyaltyBalance";
 import { getPendingGiftCardCheckout } from "@/lib/gift-cards/redemption";
 import { circleEnabled, getCircleSummary } from "@/lib/account/circle";
@@ -11,7 +10,7 @@ import { checkoutAddresses } from "@/lib/account/resources";
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getStoreSession();
     const userId = session?.id;
 
     if (!userId) {
@@ -67,7 +66,7 @@ export async function PUT(req: Request) {
       pincode,
     } = body;
 
-    const session = await getServerSession(authOptions);
+    const session = await getStoreSession();
     const userId = session?.id;
 
     if (!userId) {

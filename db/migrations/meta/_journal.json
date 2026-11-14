@@ -99,6 +99,13 @@
       "when": 1793723631293,
       "tag": "0015_steep_black_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1793791762296,
+      "tag": "0016_clerk_identities",
+      "breakpoints": true
     }
   ]
 }

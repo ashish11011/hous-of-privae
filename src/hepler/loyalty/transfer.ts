@@ -1,15 +1,14 @@
 "use server";
 import { randomUUID } from "node:crypto";
 import { loyaltyTransactionsTable, userTable } from "@/db/schema";
-import { authOptions } from "@/lib/auth/auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import { db } from "@/lib/db";
 import { getLoyaltyAvailability } from "@/lib/loyaltyBalance";
 import { asc, eq, or } from "drizzle-orm";
-import { getServerSession } from "next-auth";
 import { circleEnabled, transferCirclePoints } from "@/lib/account/circle";
 
 export async function transferLoyaltyPoints(transferEmail: string, transferAmount: number) {
-  const session = await getServerSession(authOptions);
+  const session = await getStoreSession();
   if (!session?.id) throw new Error("User is not logged in");
   if (await circleEnabled()) {
     const transfer = await transferCirclePoints(session.id, { id: randomUUID(), email: transferEmail, points: transferAmount });

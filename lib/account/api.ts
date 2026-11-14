@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { CheckoutError } from "@/lib/payments/checkout-error";
@@ -26,7 +25,7 @@ export function accountJson(value: unknown, status = 200) {
 export async function accountApi(
   action: (userId: string, email: string) => Promise<unknown>,
 ) {
-  const session = await getServerSession(authOptions);
+  const session = await getStoreSession();
   if (!session?.id || !session.email)
     return accountJson(
       { success: false, message: "Please sign in to view your account." },

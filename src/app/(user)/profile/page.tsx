@@ -1,6 +1,7 @@
-import { getUserByEmail } from "@/lib/auth/getUserTypeFromEmail";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth";
+import { db } from "@/lib/db";
+import { userTable } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { getStoreSession } from "@/lib/auth/store-session";
 import ProfileDashboard from "./ProfileDashboard";
 import { getUserOrderData } from "@/src/hepler/order/getAllOrderList";
 import { getAppointments } from "@/lib/account/resources";
@@ -11,13 +12,13 @@ import { isAdminEmail } from "@/lib/auth/adminEmails";
 export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
-  const session = await getServerSession(authOptions);
+  const session = await getStoreSession();
   if (!session?.id || !session.email) {
     redirect("/auth/login?callbackUrl=/profile");
   }
 
   const [user, orders, appointments] = await Promise.all([
-    getUserByEmail(session.email),
+    db.query.userTable.findFirst({ where: eq(userTable.id, session.id) }),
     getUserOrderData(),
     getAppointments(session.id).catch((error) => {
       if (accountSchemaMissing(error)) return [];
@@ -39,7 +40,7 @@ export default async function ProfilePage() {
   } = user;
   return (
     <ProfileDashboard
-      isAdmin={isAdminEmail(session.email)}
+      isAdmin={isAdminEmail(session.adminEmail)}
       userData={{
         name,
         email,

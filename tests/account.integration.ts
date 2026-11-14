@@ -15,6 +15,8 @@ import {
 } from "../db/giftCardSchema";
 import { orderTable, userTable } from "../db/schema";
 import { db } from "../lib/db";
+import { resolveClerkAccount } from "../lib/auth/clerk-account";
+import { accountReturnUrl } from "../lib/auth/return-url";
 import {
   getCircleSummary,
   reverseCircleAward,
@@ -182,6 +184,34 @@ async function fulfil(
   });
   if (status === "returned") await reverseOrderReferral(orderId);
 }
+
+test("Clerk links a legacy account once and keeps the store ID after an email change", async () => {
+  const identity = { id: "user_clerk_existing", fullName: "Clerk Name" };
+  const [first, second] = await Promise.all([
+    resolveClerkAccount(identity, "a@example.com"),
+    resolveClerkAccount(identity, "a@example.com"),
+  ]);
+  assert.equal(first.id, A);
+  assert.equal(second.id, A);
+  assert.equal(first.name, "Member A");
+  assert.equal((await resolveClerkAccount(identity, "other@example.com")).id, A);
+  await assert.rejects(resolveClerkAccount({ ...identity, id: "user_clerk_conflict" }, "a@example.com"), /already linked/);
+
+  const newIdentity = { id: "user_clerk_new", fullName: "New Member" };
+  const [newAccount, repeated] = await Promise.all([
+    resolveClerkAccount(newIdentity, "new-clerk-member@example.com"),
+    resolveClerkAccount(newIdentity, "new-clerk-member@example.com"),
+  ]);
+  assert.equal(newAccount.name, "New Member");
+  assert.equal(newAccount.id, repeated.id);
+});
+
+test("authentication returns to storefront paths and rejects external redirects", () => {
+  assert.equal(accountReturnUrl("/checkout?step=2"), "/checkout?step=2");
+  for (const url of ["https://example.com", "//example.com", "/\\example.com", "/a/..//example.com", "/auth/login"]) {
+    assert.equal(accountReturnUrl(url), "/");
+  }
+});
 
 test("account and atelier endpoints reject unauthenticated access and non-admin callers", async () => {
   setTestSession(null);

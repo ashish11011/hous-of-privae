@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/sidebar";
 import Link from "next/link";
 import { Button } from "./ui/button";
-import { Signout } from "@/src/hepler/auth";
+import { useAccountSession } from "@/lib/auth/authProvider";
 
 // Menu items.
 const items = [
@@ -96,6 +96,7 @@ const items = [
 ];
 
 const SidebarAdmin = () => {
+  const { signOut } = useAccountSession();
   return (
     <Sidebar>
       <SidebarContent>
@@ -118,7 +119,7 @@ const SidebarAdmin = () => {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <Button onClick={Signout} variant={"destructive"} size={"sm"}>
+        <Button onClick={signOut} variant={"destructive"} size={"sm"}>
           Logout
         </Button>
       </SidebarFooter>

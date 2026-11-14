@@ -13,8 +13,7 @@ import {
 } from "./circle";
 export const REFERRAL_COOKIE = "hop_referral";
 function secret() {
-  const value =
-    process.env.GIFT_CARD_ENCRYPTION_KEY || process.env.NEXTAUTH_SECRET;
+  const value = process.env.GIFT_CARD_ENCRYPTION_KEY;
   if (!value) throw new Error("Referral signing is not configured");
   return value;
 }

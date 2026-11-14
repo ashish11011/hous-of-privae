@@ -45,3 +45,5 @@ export const siteSettingsTable = siteSettings;
 export const orderRelationsTable = orderRelations;
 
 export const orderItemRelationsTable = orderItemRelations;
+
+export { clerkIdentity } from "./clerkIdentitySchema";

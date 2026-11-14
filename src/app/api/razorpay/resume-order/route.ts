@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import { db } from "@/lib/db";
 import { orderTable } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
@@ -8,7 +7,7 @@ import { z } from "zod";
 import { getOrderGiftCardReservation } from "@/lib/gift-cards/redemption";
 
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions);
+  const session = await getStoreSession();
   if (!session?.id) return NextResponse.json({ success: false }, { status: 401 });
   let input;
   try { input = z.object({ orderId: z.string().uuid() }).parse(await request.json()); }

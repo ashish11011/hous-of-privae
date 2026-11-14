@@ -1,10 +1,9 @@
-import { authOptions } from "@/lib/auth/auth";
-import { getServerSession } from "next-auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import Link from "next/link";
 import React from "react";
 
 const page = async () => {
-  const session = await getServerSession(authOptions);
+  const session = await getStoreSession();
 
   if (!session) {
     return (
@@ -20,7 +19,6 @@ const page = async () => {
       <br />
       {JSON.stringify(session.user)}
       <br />
-      {/* <Button onClick={Signout}>Log out</Button> */}
     </div>
   );
 };

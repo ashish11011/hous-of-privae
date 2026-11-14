@@ -1,8 +1,7 @@
 import { sendFormNotificationEmails } from "@/lib/email/ses";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import { db } from "@/lib/db";
 import { accountStockAlert } from "@/db/accountSchema";
 import { productTable } from "@/db/schema";
@@ -38,7 +37,7 @@ export async function POST(req: Request) {
     }
 
     const data = parsed.data;
-    const session = await getServerSession(authOptions);
+    const session = await getStoreSession();
     if (session?.id && data.productId && z.uuid().safeParse(data.productId).success) {
       const [product] = await db.select({ id: productTable.id }).from(productTable).where(eq(productTable.id, data.productId));
       if (product) try { await db.insert(accountStockAlert).values({ userId: session.id, productId: product.id, size: data.size.toLowerCase() }).onConflictDoUpdate({ target: [accountStockAlert.userId, accountStockAlert.productId, accountStockAlert.size], set: { notifiedAt: null, createdAt: new Date() } }); } catch (error) { if (!accountSchemaMissing(error)) throw error; }

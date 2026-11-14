@@ -8,7 +8,7 @@ The schema declarations are in `db/giftCardSchema.ts`, exported through `db/sche
 
 Use the existing Razorpay API keys, captured-payment webhook and SES settings. The existing `/api/razorpay/webhook` processes both garment and gift-card purchases. Enable `payment.captured`, `order.paid`, `payment.authorized` and `payment.failed` and use automatic capture. The browser callback verifies its signature and reads saved status; only a captured-payment webhook can activate a purchased card.
 
-Set `GIFT_CARD_ENCRYPTION_KEY` to a stable random secret containing at least 32 characters. If omitted, the application uses `NEXTAUTH_SECRET` when it is at least 32 characters. Keep the chosen secret stable and backed up: changing it without re-encrypting existing records prevents retrieval of their codes. It must never be a `NEXT_PUBLIC_` variable. The application stores a SHA-256 lookup hash and AES-256-GCM ciphertext; it does not store plaintext codes. Codes have 96 bits of random entropy. There is no separate PIN.
+Set `GIFT_CARD_ENCRYPTION_KEY` to a stable random secret containing at least 32 characters. Keep the chosen secret stable and backed up: changing it without re-encrypting existing records prevents retrieval of their codes. It must never be a `NEXT_PUBLIC_` variable. The application stores a SHA-256 lookup hash and AES-256-GCM ciphertext; it does not store plaintext codes. Codes have 96 bits of random entropy. There is no separate PIN.
 
 ## Customer flow
 

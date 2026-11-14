@@ -7,13 +7,12 @@ export async function sendOrderConfirmationEmail(_input: unknown, recipient: str
 }
 let session: { id: string; email?: string } | null = null;
 export function setTestSession(value: { id: string; email?: string } | null) { session = value; }
-export async function getServerSession() { return session; }
+export async function getStoreSession() { return session ? { ...session, adminEmail: session.email } : null; }
 export const statusDeliveries: { orderId: string; email: string; status: string }[] = [];
 export async function sendOrderStatusEmail(input: { orderId: string; email: string; status: string }) {
   if (failRecipient === "status") throw new Error("Simulated status email failure");
   statusDeliveries.push(input);
 }
-export const authOptions = {};
 export const formDeliveries: unknown[] = [];
 export async function sendFormNotificationEmails(input: unknown) { if (failRecipient === "form") throw new Error("Simulated form email failure"); formDeliveries.push(input); }
 export const stockDeliveries: { email: string; productName: string }[] = [];

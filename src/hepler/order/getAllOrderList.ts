@@ -1,10 +1,9 @@
 "use server";
 
 import { orderTable } from "@/db/schema";
-import { authOptions } from "@/lib/auth/auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import { db } from "@/lib/db";
 import { eq } from "drizzle-orm";
-import { getServerSession } from "next-auth";
 
 export const useGetAllOrderList = async () => {
   try {
@@ -16,7 +15,7 @@ export const useGetAllOrderList = async () => {
 };
 
 export async function getUserOrderData() {
-  const session = await getServerSession(authOptions);
+  const session = await getStoreSession();
   const userId = session?.id;
   if (!userId) return [];
   try {

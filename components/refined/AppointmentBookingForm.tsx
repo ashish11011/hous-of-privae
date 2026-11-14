@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useAccountSession } from "@/lib/auth/authProvider";
 import {
   Calendar as CalIcon,
   Check,
@@ -121,7 +121,7 @@ function buildCalendarDays(month: Date) {
 
 export default function AppointmentBookingForm() {
   const router = useRouter();
-  const { data: session, status } = useSession();
+  const { data: session, status } = useAccountSession();
   const [bookedTimes, setBookedTimes] = useState<Record<string, string[]>>({});
   const [loadingMeta, setLoadingMeta] = useState(true);
   const [appointmentType, setAppointmentType] =

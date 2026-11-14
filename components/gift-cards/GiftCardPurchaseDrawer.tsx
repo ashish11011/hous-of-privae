@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { useSession } from "next-auth/react";
+import { useAccountSession } from "@/lib/auth/authProvider";
 import Link from "next/link";
 import { Check, Gift, Loader2 } from "lucide-react";
 import {
@@ -39,7 +39,7 @@ export default function GiftCardPurchaseDrawer({
   onOpenChange: (open: boolean) => void;
   initialAmount?: number;
 }) {
-  const { data: session, status } = useSession();
+  const { data: session, status } = useAccountSession();
   const [step, setStep] = useState<1 | 2 | 3 | "done">(1);
   const [amount, setAmount] = useState(0);
   const [recipientName, setRecipientName] = useState("");

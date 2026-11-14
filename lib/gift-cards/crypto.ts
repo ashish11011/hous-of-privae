@@ -6,8 +6,7 @@ import {
 } from "node:crypto";
 
 function encryptionKey() {
-  const secret =
-    process.env.GIFT_CARD_ENCRYPTION_KEY || process.env.NEXTAUTH_SECRET;
+  const secret = process.env.GIFT_CARD_ENCRYPTION_KEY;
   if (!secret || secret.length < 32)
     throw new Error(
       "A stable gift card encryption key of at least 32 characters is required.",

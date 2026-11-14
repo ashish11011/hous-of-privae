@@ -25,8 +25,7 @@ try {
     alias: {
       "@/lib/email/ses": fixture,
       "@/lib/razorpay": fixture,
-      "@/lib/auth/auth": fixture,
-      "next-auth": fixture,
+      "@/lib/auth/store-session": fixture,
     },
   });
   const result = spawnSync(

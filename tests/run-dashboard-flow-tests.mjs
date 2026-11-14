@@ -28,16 +28,15 @@ try {
     alias: {
       "@/lib/email/ses": fixture,
       "@/lib/razorpay": fixture,
-      "@/lib/auth/auth": fixture,
-      "next-auth": fixture,
+      "@/lib/auth/store-session": fixture,
     },
     plugins: [
       {
         name: "dashboard-platform-fixtures",
         setup(build) {
           const fixtures = {
-            "next-auth/react":
-              "export function useSession(){return globalThis.dashboardSession;} export function signOut(){}",
+            "@/lib/auth/authProvider":
+              "export function useAccountSession(){return {...globalThis.dashboardSession, signOut(){}};}",
             "next/navigation":
               'export function useRouter(){return {push(){},refresh(){}};} export function usePathname(){return "/profile";} export function redirect(url){throw new Error("Redirect:"+url);}',
             "next/link":
@@ -50,7 +49,7 @@ try {
           build.onResolve(
             {
               filter:
-                /^(next-auth\/react|next\/navigation|next\/link|next\/image|sonner)$/,
+                /^(@\/lib\/auth\/authProvider|next\/navigation|next\/link|next\/image|sonner)$/,
             },
             (args) => ({ path: args.path, namespace: "fixture" }),
           );

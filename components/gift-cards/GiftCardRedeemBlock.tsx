@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useSession } from "next-auth/react";
+import { useAccountSession } from "@/lib/auth/authProvider";
 import Link from "next/link";
 import { Check, Gift, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ export default function GiftCardRedeemBlock({
   payablePaise: number;
   disabled?: boolean;
 }) {
-  const { status } = useSession();
+  const { status } = useAccountSession();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);

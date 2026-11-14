@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import SessionWrapper from "@/lib/auth/authProvider";
+import StoreAuthProvider from "@/lib/auth/store-auth-provider";
 import Script from "next/script";
 import { CurrencyProvider } from "@/contextCurrencyContext";
 import { Toaster } from "@/components/ui/sonner";
@@ -96,7 +96,7 @@ export default function RootLayout({
         className="bg-background text-foreground antialiased"
       >
         <CurrencyProvider>
-          <SessionWrapper>{children}</SessionWrapper>
+          <StoreAuthProvider>{children}</StoreAuthProvider>
         </CurrencyProvider>
         <Toaster position="top-right" />
         {/* <div className=" bg-yellow-950 text-white p-1.5">

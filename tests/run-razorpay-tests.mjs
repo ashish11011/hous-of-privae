@@ -17,7 +17,7 @@ try {
     bundle: true, platform: "node", format: "cjs", packages: "external",
     alias: {
       "@/lib/email/ses": fixture, "@/lib/razorpay": fixture,
-      "@/lib/auth/auth": fixture, "next-auth": fixture,
+      "@/lib/auth/store-session": fixture,
     },
   });
   const result = spawnSync(process.execPath, ["--test", "--test-force-exit", outfile], {

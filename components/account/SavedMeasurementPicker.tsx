@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useAccountSession } from "@/lib/auth/authProvider";
 import type { Measurement } from "@/lib/account/types";
 import { accountRequest } from "./shared";
 export default function SavedMeasurementPicker({
@@ -8,7 +8,7 @@ export default function SavedMeasurementPicker({
 }: {
   onSelect: (measurement: Measurement) => void;
 }) {
-  const { status } = useSession();
+  const { status } = useAccountSession();
   const [sets, setSets] = useState<Measurement[]>([]);
   useEffect(() => {
     if (status === "authenticated")

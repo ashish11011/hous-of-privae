@@ -14,7 +14,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Signout } from "@/src/hepler/auth";
+import { useAccountSession } from "@/lib/auth/authProvider";
 import {
   CirclePoundSterling,
   Heart,
@@ -26,6 +26,7 @@ import {
 import Link from "next/link";
 
 export function NavBarDropdown({ userName }: any) {
+  const { signOut } = useAccountSession();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -112,7 +113,7 @@ export function NavBarDropdown({ userName }: any) {
         <DropdownMenuItem disabled>API</DropdownMenuItem> */}
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Button onClick={Signout} variant={"destructive"} className=" w-full">
+          <Button onClick={signOut} variant={"destructive"} className=" w-full">
             Log out{" "}
           </Button>
 

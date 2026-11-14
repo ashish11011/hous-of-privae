@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { createHash, randomUUID } from "node:crypto";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import { db } from "@/lib/db";
 import {
   orderTable,
@@ -115,7 +114,7 @@ export async function createCheckout(input: z.infer<typeof checkoutSchema>) {
   let deliveryCharge = subtotalAmount >= 1199 ? 0 : 60;
   const giftWrapCharge = input.giftWrap ? GIFT_WRAP_CHARGE : 0;
   const giftWrapNote = input.giftWrap ? input.giftWrapNote : "";
-  const session = await getServerSession(authOptions);
+  const session = await getStoreSession();
   const programme = Boolean(session?.id) && await circleEnabled();
   if (programme) deliveryCharge = 0;
   const eligibleAmount = items.filter(item => item.isFullPrice).reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);

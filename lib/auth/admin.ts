@@ -1,10 +1,9 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth";
+import { getStoreSession } from "@/lib/auth/store-session";
 import { isAdminEmail } from "./adminEmails";
 
 export async function getOrderAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session?.id || !isAdminEmail(session.email)) return null;
+  const session = await getStoreSession();
+  if (!session?.id || !isAdminEmail(session.adminEmail)) return null;
   return { id: session.id };
 }
 

@@ -5,8 +5,7 @@ export const variantId = "00000000-0000-4000-8000-000000000010";
 export const savedOrders: any[] = [];
 export const gatewayOrders: any[] = [];
 export const savedItems: any[] = [];
-export const authOptions = {};
-export async function getServerSession() { return { id: "00000000-0000-4000-8000-000000000020" }; }
+export async function getStoreSession() { return { id: "00000000-0000-4000-8000-000000000020" }; }
 export async function getLoyaltyAvailability() { return { availablePoints: 100000, pendingCheckout: null }; }
 export const db = {
   execute: async () => [{ enabled: false }],
