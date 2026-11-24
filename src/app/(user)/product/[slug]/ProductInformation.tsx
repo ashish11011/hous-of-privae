@@ -45,6 +45,7 @@ import SizeGuideSheet from "@/components/sizeChartSheet";
 import { ShowProductPrice } from "@/lib/productHealper";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
+import DeliveryEstimateLookup from "@/components/DeliveryEstimateLookup";
 import {
   Dialog,
   DialogContent,
@@ -817,22 +818,7 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
         </DialogContent>
       </Dialog>
 
-      {/* Delivery Check */}
-      {/* <div className="bg-[#f9f9f9] p-4 space-y-3">
-        <p className="text-xs font-semibold tracking-widest text-neutral-500 uppercase flex items-center gap-2">
-          📍 Check Delivery (Pincode)
-        </p>
-        <div className="flex gap-0">
-          <Input
-            type="text"
-            placeholder="Enter pincode"
-            className=" rounded-none flex-1 border border-neutral-300 px-3 text-sm focus:outline-none"
-          />
-          <button className="bg-primary text-primary-foreground px-6 text-xs uppercase tracking-widest font-medium">
-            Check
-          </button>
-        </div>
-      </div> */}
+      <DeliveryEstimateLookup />
 
       {/* Features */}
       <div className="grid grid-cols-3 gap-2 text-center text-[10px] text-neutral-500 uppercase tracking-wide">

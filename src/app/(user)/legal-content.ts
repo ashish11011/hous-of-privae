@@ -41,7 +41,7 @@ export const legalPages: Record<LegalPageSlug, LegalPageContent> = {
 </ul>
 
 <h2>Order Tracking & Support</h2>
-<p>For any shipping or delivery query, write to us at <a href="mailto:queries.hausofprivae@gmail.com">queries.hausofprivae@gmail.com</a> or reach our atelier on WhatsApp at <a href="https://wa.me/917023117408" target="_blank" rel="noopener">+91 7023117408</a>.</p>`,
+<p>For any shipping or delivery query, write to us at <a href="mailto:privaecare@hausofprivae.com">privaecare@hausofprivae.com</a> or reach our atelier on WhatsApp at <a href="https://wa.me/917023117408" target="_blank" rel="noopener">+91 7023117408</a>.</p>`,
   },
   returns: {
     slug: "returns",
@@ -69,7 +69,7 @@ export const legalPages: Record<LegalPageSlug, LegalPageContent> = {
 
 <h2>How to Initiate a Return or Exchange</h2>
 <ol>
-<li>Write to us at <a href="mailto:queries.hausofprivae@gmail.com">queries.hausofprivae@gmail.com</a> within 5 days of delivery, with your order number and reason.</li>
+<li>Write to us at <a href="mailto:privaecare@hausofprivae.com">privaecare@hausofprivae.com</a> within 5 days of delivery, with your order number and reason.</li>
 <li>Our team will arrange a reverse pickup from your address, wherever serviceable.</li>
 <li>Once received and inspected, refunds are processed to the original payment method within 7–10 business days.</li>
 <li>For exchanges, the new piece is dispatched once the original is received and inspected.</li>
@@ -79,7 +79,7 @@ export const legalPages: Record<LegalPageSlug, LegalPageContent> = {
 <p>Slight variations in colour, hand-embroidery and weave are characteristic of artisanal craftsmanship and are not considered defects. Each piece is a celebration of the maker's hand.</p>
 
 <h2>Need Help?</h2>
-<p>Reach out on WhatsApp at <a href="https://wa.me/917023117408" target="_blank" rel="noopener">+91 7023117408</a> or email <a href="mailto:queries.hausofprivae@gmail.com">queries.hausofprivae@gmail.com</a> — we typically respond within a few hours.</p>`,
+<p>Reach out on WhatsApp at <a href="https://wa.me/917023117408" target="_blank" rel="noopener">+91 7023117408</a> or email <a href="mailto:privaecare@hausofprivae.com">privaecare@hausofprivae.com</a> — we typically respond within a few hours.</p>`,
   },
   privacy: {
     slug: "privacy",

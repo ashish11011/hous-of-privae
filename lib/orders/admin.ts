@@ -71,11 +71,26 @@ export async function getAdminOrderDetail(id: string): Promise<AdminOrderDetail 
 }
 
 export async function deliverOrderStatusEmail(orderId: string, eventId: string) {
-  const [event] = await db.select().from(orderStatusEventsTable)
+  const [delivery] = await db.select({
+    event: orderStatusEventsTable,
+    snapshot: orderTable.checkoutSnapshot,
+    city: orderTable.city,
+    state: orderTable.state,
+    pincode: orderTable.pincode,
+  }).from(orderStatusEventsTable)
+    .innerJoin(orderTable, eq(orderStatusEventsTable.orderId, orderTable.id))
     .where(and(eq(orderStatusEventsTable.id, eventId), eq(orderStatusEventsTable.orderId, orderId)));
-  if (!event) throw new OrderActionError("Status update not found.", 404);
+  if (!delivery) throw new OrderActionError("Status update not found.", 404);
+  const { event, snapshot, city, state, pincode } = delivery;
   if (event.emailSentAt) return;
-  await sendOrderStatusEmail({ orderId, name: event.recipientName, email: event.recipientEmail, status: event.toStatus as EditableOrderStatus });
+  await sendOrderStatusEmail({
+    orderId,
+    name: event.recipientName,
+    email: event.recipientEmail,
+    status: event.toStatus as EditableOrderStatus,
+    items: snapshot?.items,
+    destination: [event.recipientName, city, state, pincode].filter(Boolean).join(", "),
+  });
   await db.update(orderStatusEventsTable).set({ emailSentAt: new Date() }).where(eq(orderStatusEventsTable.id, event.id));
 }
 

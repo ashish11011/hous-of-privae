@@ -21,6 +21,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { calculateOrderRewardPoints, loyaltyPointsToRupees, maximumRedeemablePoints } from "@/lib/loyaltyRewards";
 import Link from "next/link";
 import GiftWrapOption from "@/components/cart/GiftWrapOption";
+import DeliveryEstimateLookup from "@/components/DeliveryEstimateLookup";
 import { ATELIER_NOTE_LIMIT } from "@/lib/orders/atelierNote";
 import { GIFT_WRAP_CHARGE } from "@/lib/giftWrap";
 import GiftCardRedeemBlock, { type AppliedGiftCard } from "@/components/gift-cards/GiftCardRedeemBlock";
@@ -355,6 +356,7 @@ const Page = () => {
                   <CheckoutField name="state" label="State" autoComplete="shipping address-level1" required />
                   <CheckoutField name="pincode" label="Pincode" autoComplete="shipping postal-code" inputMode="numeric" />
                   <input aria-label="Country" value="India" readOnly className={checkoutInput} />
+                  <CheckoutDeliveryEstimate />
                 </fieldset>
               </section>
 
@@ -572,6 +574,11 @@ const Page = () => {
 };
 
 export default Page;
+
+function CheckoutDeliveryEstimate() {
+  const { values } = useFormikContext<typeof userDetailInitialValues>();
+  return <DeliveryEstimateLookup key={values.pincode} pincode={values.pincode} />;
+}
 
 function SavedAddressPicker({ addresses, disabled }: { addresses: Address[]; disabled: boolean }) {
   const { setFieldValue } = useFormikContext<typeof userDetailInitialValues>();

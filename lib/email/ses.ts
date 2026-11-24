@@ -1,4 +1,7 @@
 import AWS from "aws-sdk";
+import { renderCustomerOrderConfirmation, renderCustomerOrderStatus, type CustomerOrderStatus } from "./customer-order";
+import { escapeHtml } from "./html";
+import { statusLabel } from "@/lib/orders/status";
 
 const FROM_EMAIL = "no-reply@hausofprivae.com";
 const ADMIN_EMAIL =
@@ -75,15 +78,6 @@ function sesClient(options: AWS.SES.ClientConfiguration = {}) {
     region: process.env.NEXT_PUBLIC_S3_REGION,
     ...options,
   });
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
 }
 
 function htmlFieldRows(fields: FormEmailInput["fields"]) {
@@ -196,16 +190,16 @@ ${input.giftWrap ? `Gift wrapping: Rs. ${input.giftWrapCharge ?? 0}\n${input.gif
 ${input.loyaltyPointsRedeemed ? `Loyalty points used: ${input.loyaltyPointsRedeemed}\n` : ""}${input.giftCardAmount ? `Gift card ending ${input.giftCardSuffix}: Rs. ${input.giftCardAmount}\nPaid via Razorpay: Rs. ${input.cashAmount ?? 0}\n` : ""}Total: Rs. ${input.totalAmountPaid}${input.circle?.normalPoints ? `\nPending Circle Points: ${input.circle.normalPoints}. Available five days after delivery; valid for 24 months from then.` : ""}`;
 }
 
-async function sendOrderEmail(to: string, subject: string, title: string, input: OrderEmailInput) {
+async function sendOrderEmail({ to, subject, text, html }: BasicEmailContent) {
   await sesClient({ maxRetries: 0, httpOptions: { connectTimeout: 1000, timeout: 2000 } })
     .sendEmail({
       Source: FROM_EMAIL,
       Destination: { ToAddresses: [to] },
       Message: {
-        Subject: { Data: subject },
+        Subject: { Data: subject, Charset: "UTF-8" },
         Body: {
-          Text: { Data: textOrderSummary(input, title) },
-          Html: { Data: htmlOrderSummary(input, title) },
+          Text: { Data: text, Charset: "UTF-8" },
+          Html: { Data: html, Charset: "UTF-8" },
         },
       },
     })
@@ -232,12 +226,22 @@ export async function sendOrderConfirmationEmail(input: OrderEmailInput, recipie
   if (!process.env.NEXT_PUBLIC_S3_ACCESS_KEY || !process.env.NEXT_S3_SECRET_KEY) {
     throw new Error("SES credentials are missing. Order email must be retried.");
   }
-  await sendOrderEmail(
-    recipient === "customer" ? input.user.email : ADMIN_EMAIL,
-    `${recipient === "customer" ? "Haus of Privae order confirmed" : "New paid order"} - ${input.orderId}`,
-    recipient === "customer" ? "Your payment is received and your order is confirmed" : "New paid order received",
-    input,
-  );
+  if (recipient === "customer") {
+    await sendOrderEmail({
+      to: input.user.email,
+      subject: `Haus of Privae order confirmed - ${input.orderId}`,
+      ...renderCustomerOrderConfirmation(input),
+    });
+    return;
+  }
+
+  const title = "New paid order received";
+  await sendOrderEmail({
+    to: ADMIN_EMAIL,
+    subject: `New paid order - ${input.orderId}`,
+    text: textOrderSummary(input, title),
+    html: htmlOrderSummary(input, title),
+  });
 }
 
 export async function sendFormNotificationEmails(input: FormEmailInput) {
@@ -390,16 +394,13 @@ Haus of Privae`;
   });
 }
 
-export async function sendOrderStatusEmail(input: {
-  orderId: string; name: string | null; email: string; status: import("@/lib/orders/status").EditableOrderStatus;
-}) {
+export async function sendOrderStatusEmail(input: CustomerOrderStatus & { email: string }) {
   if (!process.env.NEXT_PUBLIC_S3_ACCESS_KEY || !process.env.NEXT_S3_SECRET_KEY) {
     throw new Error("SES credentials are missing. Order status email must be retried.");
   }
-  const { statusLabel, statusMessages } = await import("@/lib/orders/status");
   const label = statusLabel(input.status);
-  const message = statusMessages[input.status];
   const subject = `Your Haus of Privae order is ${label.toLowerCase()} - ${input.orderId}`;
+  const { html, text } = renderCustomerOrderStatus(input);
   try {
     await sesClient({ maxRetries: 2, httpOptions: { connectTimeout: 5000, timeout: 10000 } }).sendEmail({
       Source: FROM_EMAIL,
@@ -407,8 +408,8 @@ export async function sendOrderStatusEmail(input: {
       Message: {
         Subject: { Data: subject, Charset: "UTF-8" },
         Body: {
-          Text: { Charset: "UTF-8", Data: `Hello ${input.name || "there"},\n\nOrder ${input.orderId}\nStatus: ${label}\n\n${message}\n\nThank you for shopping with Haus of Privae.` },
-          Html: { Charset: "UTF-8", Data: `<div style="font-family:Arial,sans-serif;color:#282121;line-height:1.7;max-width:600px;margin:auto"><div style="background:#5c0a25;color:white;padding:24px"><p style="letter-spacing:3px;font-size:11px">HAUS OF PRIVAE</p><h1 style="font-family:Georgia,serif;font-weight:normal">Order ${escapeHtml(label.toLowerCase())}</h1></div><div style="padding:24px;background:#faf7f2"><p>Hello ${escapeHtml(input.name || "there")},</p><p>${escapeHtml(message)}</p><p><strong>Order reference:</strong> ${escapeHtml(input.orderId)}<br/><strong>Current status:</strong> ${escapeHtml(label)}</p><p>Thank you for shopping with Haus of Privae.</p></div></div>` },
+          Text: { Charset: "UTF-8", Data: text },
+          Html: { Charset: "UTF-8", Data: html },
         },
       },
     }).promise();

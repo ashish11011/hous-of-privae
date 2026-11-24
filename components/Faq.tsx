@@ -10,55 +10,55 @@ import {
 const faqs = [
   {
     question: "What is Haus of Privae?",
-    answer: "Haus of Privae is a luxury clothing label from Jaipur. Our ready-to-wear and custom pieces pair artisanal detailing with contemporary design.",
+    answer: "Haus of Privae is a luxury clothing label where timeless craftsmanship meets contemporary elegance. We specialise in modern occasionwear for women — suits, sarees, lehengas, co-ords and more — designed and hand-crafted in Jaipur.",
   },
   {
     question: "How do I find my correct size?",
-    answer: "Compare your measurements with the size guide on the product page. If you’re between sizes or would like help, contact the atelier before ordering.",
+    answer: "Each product page features a detailed size guide with body measurements in inches and centimetres. For ready-to-wear, we recommend ordering your usual size based on the chart. For a perfectly tailored fit, choose Privae Fit at checkout and we'll craft the piece to your measurements.",
   },
   {
     question: "Can I commission a fully bespoke piece?",
-    answer: "Yes. Our atelier can work with you on a custom design, from measurements and fabric to embroidery and finishing. Send us a message to discuss your commission.",
+    answer: "Yes. The Privae Bespoke service lets you commission a one-of-one creation — your fabric, your colour palette, your silhouette. Submit a request through our bespoke form and a senior stylist will respond within 24 hours to begin the design conversation. Bespoke pieces are typically crafted over 6–12 weeks.",
   },
   {
     question: "What is Privae Fit?",
-    answer: "Privae Fit is our made-to-measure service. The atelier uses your measurements to tailor the piece to your fit.",
+    answer: "Privae Fit is our made-to-measure service for ready-to-wear styles. Choose any piece, share your measurements at checkout, and our atelier will tailor it specifically for you. Privae Fit pieces typically take 3–4 weeks to craft.",
   },
   {
     question: "Are your pieces sustainably made?",
-    answer: "We use ethically sourced materials, promote mindful production practices, and work with skilled artisans to create pieces designed for lasting wear.",
+    answer: "Yes. We work in small batches with home-grown silks and fine cottons, hand cut and embroidered by karigars whose families have practised these crafts for generations. Every piece is built to last beyond a season.",
   },
   {
     question: "How long will my order take to arrive?",
-    answer: "Stitched pieces dispatch within 10–12 business days in India and 12–15 business days internationally after payment confirmation. Custom pieces typically take 3–4 weeks to craft. We share an estimated delivery date by email after dispatch.",
+    answer: "Stitched pieces are dispatched within 10–12 business days for domestic orders and 12–15 business days for international orders, post payment confirmation. The estimated delivery date is shared via email once your order ships. Privae Fit pieces are crafted over 3–4 weeks and bespoke commissions over 6–12 weeks; exact timelines are confirmed at consultation.",
   },
   {
     question: "Do you ship internationally?",
-    answer: "Yes. International orders are insured and tracked. Shipping is calculated at checkout, and the recipient is responsible for customs duties and import fees.",
+    answer: "Yes — we deliver worldwide. Shipping is calculated at checkout based on your destination. Customs duties and import fees, where applicable, are borne by the recipient.",
   },
   {
     question: "What payment methods do you accept?",
-    answer: "Online orders are paid securely through Razorpay. The payment window shows the methods available for your order.",
+    answer: "We accept all major credit and debit cards, UPI, net banking and popular wallets for Indian orders. International orders are processed via secure card payments. All transactions are encrypted and PCI-compliant.",
   },
   {
     question: "Can I return or exchange my order?",
-    answer: "Ready-to-ship pieces delivered in India are eligible for returns and size exchanges within 5 days of delivery. Pieces must be unworn and unwashed, with all tags attached, original packaging and invoice intact. Size exchanges are subject to availability. Custom pieces and international orders are non-returnable and non-exchangeable.",
+    answer: "For Indian orders: returns and size exchanges are accepted within 5 days of delivery for unworn ready-to-ship pieces, with tags attached and in their original packaging. International orders, and all custom, bespoke and Privae Fit pieces, are non-returnable and non-exchangeable as they are crafted exclusively for you — for sizing queries, a consultation can be arranged before ordering.",
   },
   {
     question: "How should I care for my Privae piece?",
-    answer: "Follow the care instructions on the product page. Dry cleaning or gentle handwashing may be recommended depending on the garment.",
+    answer: "Each garment arrives with care instructions on its label. As a rule, we recommend dry cleaning only with a trusted couture cleaner. Store in a breathable cotton bag, away from direct sunlight, and refresh occasionally with a steamer rather than a hot iron — especially on embroidered surfaces.",
   },
   {
     question: "Do you offer gift cards?",
-    answer: "Yes. The Privae Experience Card is available from the gifting page and can be redeemed at checkout.",
+    answer: "Yes — the Privae Experience gift card lets your loved ones explore the maison and choose what speaks to them. Cards are available in custom values and never expire. Browse our Gifting page to send one.",
   },
   {
     question: "What is Privae Circle?",
-    answer: "Privae Circle is our loyalty programme. Members can earn points on eligible purchases and redeem available points at checkout.",
+    answer: "Privae Circle is our membership programme that rewards your relationship with the maison through exclusive access, personal styling, early collection previews and tailored privileges. Tiers evolve naturally as you shop — there are no points to track or codes to redeem.",
   },
   {
     question: "Can I visit your atelier in person?",
-    answer: "Yes. Our Jaipur atelier welcomes visitors by appointment for personal styling and consultations. Contact us to arrange a visit.",
+    answer: "Absolutely — we welcome you. Book a private appointment at our Jaipur atelier for an unhurried styling experience, fabric consultation or bespoke design conversation. Visit the Book Appointment page to choose a time.",
   },
 ];
 

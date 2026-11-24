@@ -330,7 +330,7 @@ export default function CirclePanel({
                       {tier.spendLabel}
                     </p>
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-1">
+                  <p className="text-[11px] max-w-4xl text-muted-foreground mt-1">
                     {tier.perks.join(" • ")}
                   </p>
                 </div>

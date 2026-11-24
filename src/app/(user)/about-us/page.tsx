@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Metadata } from "next";
 import {
   Sparkles,
@@ -13,13 +14,13 @@ import {
 export const metadata: Metadata = {
   title: { absolute: "About Us | Haus of Privae" },
   description:
-    "Discover the story behind Haus of Privae, a luxury fashion house built on empowerment, sustainability, and timeless design.",
+    "Discover how Haus of Privae makes small-batch silk and cotton pieces, hand-cut and embroidered by artisans in Jaipur.",
   alternates: { canonical: "https://www.hausofprivae.com/about-us" },
   robots: { index: true, follow: true },
   openGraph: {
-    title: "About Haus of Privae | The Story Behind the Luxury Fashion Brand",
+    title: "About Haus of Privae | Luxury, the Slow Way",
     description:
-      "Haus of Privae combines sustainable craftsmanship, inclusivity, and timeless design.",
+      "Small-batch pieces in home-grown silks and fine cottons, handcrafted at our Jaipur atelier.",
     url: "https://www.hausofprivae.com/about-us",
     siteName: "Haus of Privae",
     images: [
@@ -62,21 +63,22 @@ export default function AboutPage() {
       {/* Centered Content Below the Image */}
       <section className="container mx-auto px-4 py-16 md:py-24">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="eyebrow mb-3">Our Story</p>
+          <p className="eyebrow mb-3">Our Belief</p>
           <h1 className="font-heading text-4xl md:text-6xl leading-tight">
-            Where Luxury Meets Power
+            Luxury, the Slow Way
           </h1>
           <div className="section-rule my-8" />
           <div className="prose-editorial mx-auto max-w-2xl text-center">
             <p>
-              Haus of Privae began as a dream to create a space where luxury
-              meets purpose. Clothing, for us, is confidence stitched into
-              fabric and individuality tailored with intention.
+              We make in small batches, the slow way. Home-grown silks and fine
+              cottons are cut by hand, embroidered over weeks — never days — and
+              finished by artisans whose families have practiced these crafts
+              for generations.
             </p>
             <p>
-              Every piece is designed to honour diverse body shapes, crafted
-              with conscious materials, and made to help you step into your
-              truest, boldest self.
+              The result is wardrobe meant to be lived in, lent down, and
+              remembered. Less a season, more an heirloom. We hope you&apos;ll
+              feel that the moment you open the box.
             </p>
           </div>
         </div>
@@ -123,7 +125,7 @@ export default function AboutPage() {
                 className="bg-white border border-border/10 shadow-sm p-8 text-center flex flex-col items-center justify-center min-h-[220px]"
               >
                 <div className="mb-5 text-primary">
-                  <Icon size={24} strokeWidth={1.5} />
+                  <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
                 </div>
                 <h3 className="font-heading text-2xl text-foreground mb-3">
                   {title}
@@ -157,19 +159,23 @@ export default function AboutPage() {
               {
                 title: "Visit the Studio",
                 description: "Private Privae Fit session in Jaipur",
+                href: "/privae-fit?mode=studio",
               },
               {
                 title: "Privae Circle",
                 description: "Our membership for connoisseurs",
+                href: "/loyalty-points",
               },
               {
                 title: "Privae Concierge",
                 description: "Phone, email or WhatsApp",
+                href: "/contact-us",
               },
-            ].map(({ title, description }) => (
-              <article
+            ].map(({ title, description, href }) => (
+              <Link
                 key={title}
-                className="bg-card border border-border/10 p-6 text-center flex flex-col items-center justify-center min-h-[120px]"
+                href={href}
+                className="bg-card border border-border/10 p-6 text-center flex flex-col items-center justify-center min-h-[120px] transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <h3 className="font-heading text-xl text-foreground mb-2">
                   {title}
@@ -177,7 +183,7 @@ export default function AboutPage() {
                 <p className="font-body text-xs text-muted-foreground">
                   {description}
                 </p>
-              </article>
+              </Link>
             ))}
           </div>
         </div>
@@ -187,16 +193,22 @@ export default function AboutPage() {
       <section className="bg-background py-8 border-t border-border/40">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row justify-center items-center gap-8 md:gap-16 text-xs font-body text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <Phone size={14} className="text-primary" />
+            <a
+              href="tel:+917023117408"
+              className="flex items-center gap-2 hover:underline"
+            >
+              <Phone size={14} className="text-primary" aria-hidden="true" />
               <span>+91 70231 17408</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Mail size={14} className="text-primary" />
+            </a>
+            <a
+              href="mailto:privaecare@hausofprivae.com"
+              className="flex items-center gap-2 hover:underline"
+            >
+              <Mail size={14} className="text-primary" aria-hidden="true" />
               <span>privaecare@hausofprivae.com</span>
-            </div>
+            </a>
             <div className="flex items-center gap-2">
-              <MapPin size={14} className="text-primary" />
+              <MapPin size={14} className="text-primary" aria-hidden="true" />
               <span>Jaipur, India</span>
             </div>
           </div>
