@@ -43,7 +43,9 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 
 export const config = {
   matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    // Missing assets render the root layout too, where StoreAuthProvider calls
+    // auth(). Keep Clerk context on those requests as well as regular pages.
+    "/((?!_next/).*)",
     "/(api|trpc)(.*)",
     "/__clerk/(.*)",
   ],
