@@ -117,7 +117,7 @@ export default function ShoppingPanel({
               </p>
               <SheetClose asChild>
                 <Link
-                  href="/product"
+                  href={isCart ? "/product" : "/collection/"}
                   className="border-b border-primary pb-1 text-[10px] uppercase tracking-[0.2em] text-primary"
                 >
                   Explore collection

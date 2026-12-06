@@ -34,7 +34,7 @@ export default function WishlistClient() {
               Save pieces you love and return when the occasion calls.
             </p>
             <Link
-              href="/product"
+              href="/collection/"
               className="inline-flex border border-primary px-8 py-3 text-xs uppercase tracking-[0.2em] text-primary hover:bg-primary hover:text-primary-foreground"
             >
               Explore Collection

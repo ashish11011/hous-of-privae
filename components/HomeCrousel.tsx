@@ -12,6 +12,10 @@ import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/src/hooks/use-mobile";
 import Image from "next/image";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+const arrowButtonClassName =
+  "absolute top-1/2 z-10 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-black/20 text-white/90 backdrop-blur-sm transition-colors hover:bg-black/35 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-40 md:size-10";
 
 const bannerContent = [
   {
@@ -116,6 +120,24 @@ export default function StackedCarousel() {
           );
         })}
       </CarouselContent>
+      <button
+        type="button"
+        aria-label="Previous slide"
+        onClick={() => api?.scrollPrev()}
+        disabled={!api}
+        className={cn(arrowButtonClassName, "left-4 md:left-6")}
+      >
+        <ChevronLeft size={18} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        aria-label="Next slide"
+        onClick={() => api?.scrollNext()}
+        disabled={!api}
+        className={cn(arrowButtonClassName, "right-4 md:right-6")}
+      >
+        <ChevronRight size={18} aria-hidden="true" />
+      </button>
     </Carousel>
   );
 }
