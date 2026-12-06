@@ -44,7 +44,7 @@ for (const url of ["/admin", "/auth/login", "/api/admin/products", "/__clerk/tes
 for (const url of ["/_next/static/chunks/app.js", "/_next/image?url=%2Flogo.png&w=64&q=75"]) {
   assert.equal(unstable_doesMiddlewareMatch({ config, url }), false, `Skip Next.js internals: ${url}`);
 }
-for (const email of ["bishnoi11011@gmail.com", "vatskritika07@gmail.com", "Vaishnavidhamija95@gmail.com"]) {
+for (const email of ["bishnoi11011@gmail.com", "vatskritika07@gmail.com", "Vaishnavidhamija95@gmail.com", "privaecare@hausofprivae.com", "priancachib@gmail.com"]) {
   globalThis.testSession = { id: "user-id", email, user_type: "0" };
   assert.deepEqual(await getOrderAdmin(), { id: "user-id" });
   assert.equal((await proxy(request("/admin"))).status, 200);

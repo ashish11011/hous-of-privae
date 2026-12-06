@@ -177,20 +177,13 @@ const Footer = () => {
       label: "About Us",
       href: "/about-us",
     },
-    { label: "Privae Studio", href: "/appointment" },
+    { label: "Privae Studio — Visit Our Atelier", href: "/appointment" },
     {
       label: "Privae Bespoke",
       href: "/bespoke",
     },
-    { label: "Private Edit", href: "/blog" },
-    {
-      label: "Privacy Policy",
-      href: "/privacy",
-    },
-    {
-      label: "Terms & Conditions",
-      href: "/terms",
-    },
+    { label: "Privae Experience — Gift Card", href: "/gifting" },
+    { label: "Privae Circle", href: "/loyalty-points" },
     {
       label: "Shipping & Delivery",
       href: "/shipping",
@@ -199,30 +192,19 @@ const Footer = () => {
       label: "Returns & Exchange",
       href: "/returns",
     },
-    // {
-    //   label: "FAQs",
-    //   href: "/faqs",
-    // },
+    {
+      label: "Privacy Policy",
+      href: "/privacy",
+    },
+    {
+      label: "Terms & Conditions",
+      href: "/terms",
+    },
+    { label: "Track Order", href: "/track" },
     { label: "Contact Us", href: "/contact-us" },
-    // {
-    //   label: "Magazine",
-    //   href: "/magazine",
-    // },
-    // {
-    //   label: "The Edit",
-    //   href: "/lookbook",
-    // },
     {
       label: "Atelier Glossary",
       href: "/atelier/glossary",
-    },
-    {
-      label: "Privae Fit",
-      href: "/privae-fit",
-    },
-    {
-      label: "Track Order",
-      href: "/track",
     },
   ];
   const copyrightSuffix = "";

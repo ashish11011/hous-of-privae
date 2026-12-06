@@ -20,6 +20,13 @@ import Autoplay from "embla-carousel-autoplay";
 import Image from "next/image";
 import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
+import {
+  IconBrandFacebook,
+  IconBrandPinterest,
+  IconBrandTelegram,
+  IconBrandWhatsapp,
+  IconBrandX,
+} from "@tabler/icons-react";
 import { convertS3ToImageKit, formatNumberWithCommas } from "@/src/hepler";
 import {
   Accordion,
@@ -30,6 +37,7 @@ import {
 import {
   ArrowLeft,
   Copy,
+  Link2,
   Mail,
   Heart,
   MessageCircle,
@@ -278,6 +286,53 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
   const shareText = `Have a look at ${productData.name} from Haus of Privae: ${productUrl}`;
   const encodedShareText = encodeURIComponent(shareText);
   const encodedProductUrl = encodeURIComponent(productUrl);
+  const encodedShareDescription = encodeURIComponent(
+    `Have a look at ${productData.name} from Haus of Privae`,
+  );
+  const shareImageSrc = productImageSrc(productData.bannerImage);
+  const shareImageUrl = isLocalPublicImage(shareImageSrc)
+    ? new URL(shareImageSrc, productUrl).href
+    : shareImageSrc.startsWith("/")
+      ? `https://ik.imagekit.io/hop${shareImageSrc}`
+      : shareImageSrc;
+  const socialShareOptions = [
+    {
+      label: "WhatsApp",
+      Icon: IconBrandWhatsapp,
+      iconClassName: "text-[#25d366]",
+      href: `https://wa.me/?text=${encodedShareText}`,
+    },
+    {
+      label: "Telegram",
+      Icon: IconBrandTelegram,
+      iconClassName: "text-[#229ed9]",
+      href: `https://t.me/share/url?url=${encodedProductUrl}&text=${encodedShareDescription}`,
+    },
+    {
+      label: "Email",
+      Icon: Mail,
+      iconClassName: "text-neutral-800",
+      href: `mailto:?subject=${encodeURIComponent(productData.name ?? "Privae garment")}&body=${encodedShareText}`,
+    },
+    {
+      label: "Facebook",
+      Icon: IconBrandFacebook,
+      iconClassName: "text-[#1877f2]",
+      href: `https://www.facebook.com/sharer/sharer.php?u=${encodedProductUrl}`,
+    },
+    {
+      label: "X",
+      Icon: IconBrandX,
+      iconClassName: "text-neutral-800",
+      href: `https://twitter.com/intent/tweet?url=${encodedProductUrl}&text=${encodedShareDescription}`,
+    },
+    {
+      label: "Pinterest",
+      Icon: IconBrandPinterest,
+      iconClassName: "text-[#e60023]",
+      href: `https://www.pinterest.com/pin/create/button/?url=${encodedProductUrl}&media=${encodeURIComponent(shareImageUrl)}&description=${encodedShareDescription}`,
+    },
+  ];
   const conciergeMessage = encodeURIComponent(
     `Hi, I need help with ${productData.name}. Product link: ${productUrl}`,
   );
@@ -727,40 +782,53 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
       </div>
 
       <Dialog open={shareOpen} onOpenChange={setShareOpen}>
-        <DialogContent className="rounded-none sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-heading text-2xl">
-              Share This Piece
+        <DialogContent className="max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto rounded-none border-[#e7dfd4] bg-[#f8f5f1] px-5 pb-5 pt-6 sm:max-w-[360px]">
+          <DialogHeader className="gap-1 text-center sm:text-center">
+            <DialogTitle className="font-heading text-lg font-semibold leading-tight text-primary">
+              Share this piece
             </DialogTitle>
-            <DialogDescription>
-              Send the product link or copy it to share anywhere.
+            <DialogDescription className="font-body text-[9px] uppercase leading-5 tracking-[0.18em] text-neutral-500">
+              {productData.name}
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-2">
-            <a
-              href={`https://wa.me/?text=${encodedShareText}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-11 items-center gap-3 border border-neutral-200 px-4 text-sm text-neutral-700 hover:border-primary hover:text-primary"
-            >
-              <MessageCircle size={16} />
-              WhatsApp
-            </a>
-            <a
-              href={`mailto:?subject=${encodeURIComponent(productData.name ?? "Privae garment")}&body=${encodedShareText}`}
-              className="flex h-11 items-center gap-3 border border-neutral-200 px-4 text-sm text-neutral-700 hover:border-primary hover:text-primary"
-            >
-              <Mail size={16} />
-              Email
-            </a>
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="flex h-11 items-center gap-3 border border-neutral-200 px-4 text-left text-sm text-neutral-700 hover:border-primary hover:text-primary"
-            >
-              <Copy size={16} />
-              Copy Link
-            </button>
+          <div className="grid grid-cols-4 gap-x-3 gap-y-5 py-1">
+            {socialShareOptions.map(({ label, Icon, href, iconClassName }) => (
+              <a
+                key={label}
+                href={href}
+                target={label === "Email" ? undefined : "_blank"}
+                rel="noopener noreferrer"
+                aria-label={`Share on ${label === "X" ? "X (Twitter)" : label}`}
+                className="group flex min-w-0 flex-col items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              >
+                <span className="flex size-11 items-center justify-center rounded-full bg-[#ebe5dd] transition-colors group-hover:bg-[#e0d7cc]">
+                  <Icon size={18} aria-hidden="true" className={iconClassName} />
+                </span>
+                <span className="font-body text-[8px] uppercase leading-4 tracking-[0.14em] text-neutral-500">
+                  {label}
+                </span>
+              </a>
+            ))}
+          </div>
+          <div className="border-t border-[#e7dfd4] pt-4">
+            <div className="flex items-center gap-2 bg-[#ebe5dd] p-1.5 pl-2.5">
+              <Link2 size={12} aria-hidden="true" className="shrink-0 text-primary" />
+              <input
+                aria-label="Product link"
+                readOnly
+                value={productUrl}
+                className="min-w-0 flex-1 bg-transparent font-body text-[10px] text-neutral-500 focus-visible:outline-2 focus-visible:outline-primary"
+              />
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                aria-label="Copy product link"
+                className="flex shrink-0 items-center justify-center gap-1.5 bg-primary px-3 py-2 font-body text-[9px] uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <Copy size={12} aria-hidden="true" />
+                Copy
+              </button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
