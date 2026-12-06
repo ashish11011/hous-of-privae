@@ -45,7 +45,7 @@ export default function LegalPageView({ slug }: { slug: LegalPageSlug }) {
   const page = legalPages[slug];
 
   return (
-    <main className="min-h-screen bg-background px-4 py-12 md:py-20 text-foreground">
+    <main className="min-h-screen bg-background px-4 pt-6 pb-12 md:pt-10 md:pb-20 text-foreground">
       <section className="container mx-auto max-w-3xl">
         <div className="mb-12 text-center">
           {page.eyebrow && <p className="eyebrow mb-3">{page.eyebrow}</p>}

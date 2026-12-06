@@ -1,4 +1,8 @@
-import { statusLabel, statusMessages, type EditableOrderStatus } from "@/lib/orders/status";
+import {
+  statusLabel,
+  statusMessages,
+  type EditableOrderStatus,
+} from "@/lib/orders/status";
 import { convertS3ToImageKit } from "@/src/hepler/convertS3toImagekit";
 import { escapeHtml } from "./html";
 import type { OrderEmailInput } from "./ses";
@@ -16,8 +20,10 @@ export type CustomerOrderStatus = {
 
 const brand = "Haus of Privaé";
 const careEmail = "privaecare@hausofprivae.com";
-const whatsAppUrl = "https://wa.me/917023117408";
-const serif = "font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif";
+const whatsAppUrl =
+  "https://wa.me/917023117408?text=Hello%2C%20Privae%20Concierge!%20I%20would%20like%20assistance%20with%20an%20ensemble.";
+const serif =
+  "font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif";
 const sans = "font-family:Montserrat,Arial,Helvetica,sans-serif";
 const beige = "#F5F0E8";
 const ivory = "#FFFCF6";
@@ -59,11 +65,17 @@ function productImage(source: OrderItem["image"]) {
   if (!source?.trim()) return;
   try {
     const path = convertS3ToImageKit(source.trim());
-    const url = new URL(path.replace(/^\/(?!\/)/, ""), "https://ik.imagekit.io/hop/");
+    const url = new URL(
+      path.replace(/^\/(?!\/)/, ""),
+      "https://ik.imagekit.io/hop/",
+    );
     if (url.protocol !== "https:" || url.username || url.password) return;
     if (url.origin === "https://ik.imagekit.io") {
       const transform = url.searchParams.get("tr");
-      url.searchParams.set("tr", [transform, "w-240,q-80"].filter(Boolean).join(":"));
+      url.searchParams.set(
+        "tr",
+        [transform, "w-240,q-80"].filter(Boolean).join(":"),
+      );
     }
     return url.href;
   } catch {
@@ -78,7 +90,9 @@ function itemDetails(item: OrderItem) {
     item.size && `Size ${item.size}`,
     item.color,
     `Qty ${item.quantity}`,
-  ].filter(Boolean).join(" · ");
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function itemRow(item: OrderItem) {
@@ -86,9 +100,13 @@ function itemRow(item: OrderItem) {
   const name = escapeHtml(item.name);
   return `<tr><td class="inset" style="padding:0 48px 28px;">
     <table ${table} width="100%" style="table-layout:fixed;"><tr>
-      ${image ? `<td class="photo" width="140" valign="top" style="width:140px;">
+      ${
+        image
+          ? `<td class="photo" width="140" valign="top" style="width:140px;">
         <img src="${escapeHtml(image)}" alt="${name}" class="product" width="120" style="display:block;width:120px;height:auto;border:1px solid ${gold};">
-      </td>` : ""}
+      </td>`
+          : ""
+      }
       <td valign="middle" style="overflow-wrap:anywhere;word-wrap:break-word;">
         <div style="${serif};font-size:18px;line-height:1.3;color:${maroon};">${name}</div>
         <div style="${bodyStyle};font-size:11px;padding-top:8px;">${escapeHtml(itemDetails(item))}</div>
@@ -108,17 +126,23 @@ function renderCustomerOrder(input: {
   action: string;
 }) {
   const { orderId, title, message, status, items = [], rows, action } = input;
-  const siteUrl = (process.env.NEXT_PUBLIC_BASE_URL || "https://www.hausofprivae.com").replace(/\/+$/, "");
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_BASE_URL || "https://www.hausofprivae.com"
+  ).replace(/\/+$/, "");
   const orderUrl = `${siteUrl}/track/?orderid=${encodeURIComponent(orderId)}`;
   const reference = `Order ${orderId}${status ? ` · ${status}` : ""}`;
   const intro = "Use the email address from your order to view its details.";
   const ornament = `<span aria-hidden="true" style="font-size:14px;letter-spacing:8px;color:${gold};">&#10022; &#9670; &#10022;</span>`;
   const linkStyle = `color:${maroon};text-decoration:underline;`;
-  const summary = rows.map(([key, value]) => `
+  const summary = rows
+    .map(
+      ([key, value]) => `
     <tr>
       <th scope="row" align="left" width="42%" style="padding:8px 12px 8px 0;border-bottom:1px solid #E7DCCA;font-weight:400;${label};">${escapeHtml(key)}</th>
       <td align="right" style="padding:8px 0;border-bottom:1px solid #E7DCCA;${serif};font-size:15px;color:${maroon};overflow-wrap:anywhere;word-wrap:break-word;">${escapeHtml(value).replace(/\r?\n/g, "<br>")}</td>
-    </tr>`).join("");
+    </tr>`,
+    )
+    .join("");
 
   const html = `<!doctype html>
 <html lang="en"><head>
@@ -192,12 +216,19 @@ function renderCustomerOrder(input: {
     title,
     reference,
     message,
-    items.map(item => `${item.name} · ${itemDetails(item)} · ${currency.format(item.unitPrice * item.quantity)}`).join("\n"),
+    items
+      .map(
+        (item) =>
+          `${item.name} · ${itemDetails(item)} · ${currency.format(item.unitPrice * item.quantity)}`,
+      )
+      .join("\n"),
     rows.map(([key, value]) => `${key}: ${value}`).join("\n"),
     `${action}: ${orderUrl}\n${intro}`,
     `At your service\nWhatsApp +91 70231 17408 · ${careEmail}`,
     `${brand} · The Atelier, Jaipur, Rajasthan, India\nPrivacy: ${siteUrl}/privacy/`,
-  ].filter(Boolean).join("\n\n");
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
   return { html, text };
 }
@@ -205,15 +236,29 @@ function renderCustomerOrder(input: {
 export function renderCustomerOrderConfirmation(input: OrderEmailInput) {
   const { orderId, user, address, items } = input;
   const name = user.name?.trim().split(/\s+/)[0];
-  const destination = [user.name, address.addressLine1, address.addressLine2, address.city, address.state, address.pincode].filter(Boolean).join(", ");
+  const destination = [
+    user.name,
+    address.addressLine1,
+    address.addressLine2,
+    address.city,
+    address.state,
+    address.pincode,
+  ]
+    .filter(Boolean)
+    .join(", ");
   const rows: SummaryRow[] = [];
-  if (input.deliveryCharge) rows.push(["Delivery", currency.format(input.deliveryCharge)]);
-  if (input.giftWrap) rows.push(["Gift wrapping", currency.format(input.giftWrapCharge ?? 0)]);
-  if (input.discountAmount) rows.push(["Discount", currency.format(input.discountAmount)]);
-  if (input.giftCardAmount) rows.push(["Gift card applied", currency.format(input.giftCardAmount)]);
+  if (input.deliveryCharge)
+    rows.push(["Delivery", currency.format(input.deliveryCharge)]);
+  if (input.giftWrap)
+    rows.push(["Gift wrapping", currency.format(input.giftWrapCharge ?? 0)]);
+  if (input.discountAmount)
+    rows.push(["Discount", currency.format(input.discountAmount)]);
+  if (input.giftCardAmount)
+    rows.push(["Gift card applied", currency.format(input.giftCardAmount)]);
   rows.push(["Total paid", currency.format(input.totalAmountPaid)]);
   if (destination) rows.push(["Delivering to", destination]);
-  if (input.giftWrap && input.giftWrapNote) rows.push(["Handwritten gift note", input.giftWrapNote]);
+  if (input.giftWrap && input.giftWrapNote)
+    rows.push(["Handwritten gift note", input.giftWrapNote]);
 
   return renderCustomerOrder({
     orderId,
@@ -227,9 +272,12 @@ export function renderCustomerOrderConfirmation(input: OrderEmailInput) {
 
 export function renderCustomerOrderStatus(input: CustomerOrderStatus) {
   const status = statusLabel(input.status);
-  const inTransit = ["dispatched", "shipped", "out_for_delivery"].includes(input.status);
+  const inTransit = ["dispatched", "shipped", "out_for_delivery"].includes(
+    input.status,
+  );
   const rows: SummaryRow[] = [["Current status", status]];
-  if (inTransit && input.destination) rows.push(["Delivering to", input.destination]);
+  if (inTransit && input.destination)
+    rows.push(["Delivering to", input.destination]);
 
   return renderCustomerOrder({
     orderId: input.orderId,

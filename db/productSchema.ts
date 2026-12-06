@@ -50,6 +50,7 @@ export const product = pgTable(
     customization: varchar("customization"),
     isInStoke: boolean("in_stock").default(true),
     isNew: boolean("is_new").notNull().default(true),
+    isArchived: boolean("is_archived").notNull().default(false),
     model_height: varchar("model_height"),
     description: varchar("description"),
     basePrice: integer("base_price"),

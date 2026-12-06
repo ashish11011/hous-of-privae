@@ -30,6 +30,7 @@
 // }
 
 import { productHref } from "@/lib/productAdapter";
+import { lowestVisiblePrice } from "@/lib/productPricing";
 import { Heart } from "lucide-react";
 import ImageWithSkeleton from "./ImageWithSkeleton";
 import { useCurrency } from "@/contextCurrencyContext";
@@ -64,7 +65,8 @@ const ProductCard = ({
     productData.id;
   const isWishlisted = productWishlist.some((item) => item.id === wishlistId);
 
-  const showNew = false;
+  const showNew = productData.isNew === true;
+  const awaitingPrice = Array.isArray(productData.pricingConfig) && !lowestVisiblePrice(productData.pricingConfig);
   const showBestseller = false;
 
   // Primary + optional secondary (hover-reveal). Falls back gracefully.
@@ -147,10 +149,10 @@ const ProductCard = ({
           {nameOverride ?? productData.name}
         </h3>
         <p className="text-xs md:text-sm text-muted-foreground font-body mt-1 tracking-wide">
-          {format(
+          {awaitingPrice ? "Coming soon" : format(
             priceOverride ?? productData.basePrice ?? productData.price ?? 0,
           )}
-          {productData.strikethroughPrice > productData.basePrice && (
+          {!awaitingPrice && productData.strikethroughPrice > productData.basePrice && (
             <del className="ml-2 text-xs">
               {format(productData.strikethroughPrice)}
             </del>

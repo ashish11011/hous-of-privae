@@ -1,7 +1,6 @@
 import { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { BlogContent } from "@/components/blog/BlogContent";
 import { getBlogBySlug } from "@/lib/blogHelper";
 import { getImagePreviewUrl } from "@/lib/blogImage";
@@ -37,16 +36,10 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
 
   return (
     <main className="min-h-screen bg-background">
+      <Breadcrumbs items={[{ label: "Blog", href: "/blog" }, { label: blog.title || "Article" }]} />
       <article>
-        <header className="px-4 pb-10 pt-24 md:px-8 md:pt-32">
+        <header className="px-4 pb-10 pt-8 md:px-8 md:pt-12">
           <div className="mx-auto max-w-4xl">
-            <Link
-              href="/blog"
-              className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft size={16} />
-              Back to blog
-            </Link>
             <p className="eyebrow mb-4">{blog.blogCategory || "Blog"}</p>
             <h1 className="font-heading text-4xl md:text-6xl">{blog.title}</h1>
             {blog.metaDescription && (

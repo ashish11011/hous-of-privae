@@ -10,12 +10,25 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://www.hausofprivae.com/blog" },
 };
 
+function formatBlogDate(value: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 export default async function BlogPage() {
   const blogs = await getVisibleBlogs();
 
   return (
     <main className="min-h-screen bg-background">
-      <section className="px-4 pb-12 pt-24 md:px-8 md:pb-16 md:pt-32">
+      <section className="px-4 pb-12 pt-8 md:px-8 md:pb-16 md:pt-12">
         <div className="mx-auto max-w-5xl text-center">
           <p className="eyebrow mb-4">Journal</p>
           <h1 className="font-heading text-4xl md:text-6xl">
@@ -38,7 +51,7 @@ export default async function BlogPage() {
             </div>
           ) : (
             blogs.map((blog) => (
-              <article key={blog.id} className="border border-border bg-card">
+              <article key={blog.id} className=" mb-6">
                 <Link href={`/blog/${blog.slug}`} className="block">
                   {blog.image ? (
                     <Image
@@ -51,24 +64,28 @@ export default async function BlogPage() {
                   ) : (
                     <div className="aspect-[4/3] w-full bg-secondary" />
                   )}
-                  <div className="p-5">
-                    <p className="mb-3 text-[10px] uppercase tracking-[0.28em] text-gold">
+                  <div className=" pt-4">
+                    <p className="mb-2 text-[10px] uppercase tracking-[0.28em] text-gold">
                       {blog.blogCategory || "Blog"}
-                      {blog.date ? ` / ${blog.date}` : ""}
                     </p>
-                    <h2 className="font-heading text-2xl">{blog.title}</h2>
+                    <h2 className=" mb-2 font-heading line-clamp-2 text-2xl">
+                      {blog.title}
+                    </h2>
                     {blog.metaDescription && (
-                      <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
+                      <p className="mb-4 line-clamp-2 text-sm leading-6 text-muted-foreground">
                         {blog.metaDescription}
                       </p>
                     )}
+                    <p className="text-xs text-gray-600">
+                      {formatBlogDate(blog.date)}
+                    </p>
                   </div>
                 </Link>
               </article>
             ))
           )}
 
-          <article className="border border-border bg-card">
+          <article className="mb-6">
             <Link
               target="_blank"
               href={`https://codeframe-ashish-harshit.s3.ap-south-1.amazonaws.com/haus-of-privae/v1/website-images/Magazine_1.pdf`}
@@ -80,18 +97,22 @@ export default async function BlogPage() {
                 src={
                   "https://codeframe-ashish-harshit.s3.ap-south-1.amazonaws.com/haus-of-privae/v1/website-images/Privae+edit+(magazine)+(1).png"
                 }
-                alt={"Magzine"}
+                alt="Magazine"
                 className="h-auto w-full object-cover"
               />
 
-              <div className="p-5">
-                <p className="mb-3 text-[10px] uppercase tracking-[0.28em] text-gold">
-                  {"Magazine"}
-                  {` / 2026-09-13`}
+              <div className="pt-4">
+                <p className="mb-2 text-[10px] uppercase tracking-[0.28em] text-gold">
+                  Magazine
                 </p>
-                <h2 className="font-heading text-2xl">Magazine</h2>
-                <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
+                <h2 className="mb-2 font-heading line-clamp-2 text-2xl">
+                  Magazine
+                </h2>
+                <p className="mb-4 line-clamp-2 text-sm leading-6 text-muted-foreground">
                   Read our first ever editorial and brand lookbook
+                </p>
+                <p className="text-xs text-gray-600">
+                  {formatBlogDate("2026-09-13")}
                 </p>
               </div>
             </Link>

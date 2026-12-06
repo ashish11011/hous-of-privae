@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ArrowRight,
   Heart,
   Home,
   Menu,
@@ -13,6 +14,7 @@ import {
   User,
   X,
   BookOpen,
+  MoveRight,
 } from "lucide-react";
 import { useState } from "react";
 import { useAccountSession } from "@/lib/auth/authProvider";
@@ -32,6 +34,7 @@ const categoryLinks = [
 ];
 
 const discoverLinks = [
+  { label: "New Arrivals", href: "/new-arrivals" },
   { label: "Privae Bespoke", href: "/bespoke" },
   { label: "Privae Fit", href: "/privae-fit" },
   { label: "Privae Experience — Gift Card", href: "/gifting" },
@@ -217,6 +220,7 @@ export default function NavBar({
                     label: "View All Collections",
                     href: "/collection",
                     small: true,
+                    showArrow: true,
                   },
                 ]}
                 onClick={closeMenu}
@@ -267,7 +271,13 @@ function MenuGroup({
   onClick,
 }: {
   title: string;
-  links: { label: string; href: string; disabled?: boolean; small?: boolean }[];
+  links: {
+    label: string;
+    href: string;
+    disabled?: boolean;
+    small?: boolean;
+    showArrow?: boolean;
+  }[];
   onClick: () => void;
 }) {
   return (
@@ -293,9 +303,12 @@ function MenuGroup({
               key={link.href}
               href={link.href}
               onClick={onClick}
-              className={`nav-link block ${link.small ? "text-[10px]" : "text-sm"} tracking-[0.15em] uppercase font-body transition-colors`}
+              className={`nav-link ${link.showArrow ? "inline-flex items-center gap-2" : "block"} ${link.small ? "text-[10px]" : "text-sm"} tracking-[0.15em] uppercase font-body transition-colors`}
             >
               {link.label}
+              {link.showArrow && (
+                <MoveRight size={12} aria-hidden="true" className="shrink-0" />
+              )}
             </Link>
           ),
         )}

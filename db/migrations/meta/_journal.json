@@ -106,6 +106,20 @@
       "when": 1793791762296,
       "tag": "0016_clerk_identities",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796477161492,
+      "tag": "0017_product_archival",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796478230070,
+      "tag": "0018_product_deletion",
+      "breakpoints": true
     }
   ]
 }

@@ -88,7 +88,7 @@ export async function createCheckout(input: z.infer<typeof checkoutSchema>) {
       (variant) =>
         variant.id === item.variantId && variant.productId === item.id,
     );
-    if (!product || !variant || product.isInStoke === false)
+    if (!product || !variant || product.isArchived || product.isInStoke === false)
       throw new Error("A product or variant is no longer available.");
     const price = priceForSelection(
       product.pricingConfig,

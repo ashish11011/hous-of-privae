@@ -37,12 +37,15 @@ import {
   Plus,
   Share2Icon,
   Trash2,
+  Truck,
+  RotateCcw,
+  Shield,
 } from "lucide-react";
 import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group";
 import { Button } from "@/components/ui/button";
 import TailoredFitFormModal from "@/components/productCustomization";
 import SizeGuideSheet from "@/components/sizeChartSheet";
-import { ShowProductPrice } from "@/lib/productHealper";
+import { useCurrency } from "@/contextCurrencyContext";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import DeliveryEstimateLookup from "@/components/DeliveryEstimateLookup";
@@ -236,6 +239,7 @@ export default function ProductInformation({ productData }: any) {
 export type Product = ProductRecord;
 
 const ProductAbout = ({ productData }: { productData: Product }) => {
+  const { format } = useCurrency();
   const { addItemToStore, increaseQuantity, decreaseQuantity, productStore } =
     useStore();
   const { addItemToWishlist, productWishlist, removeItemFromWishlist } =
@@ -261,6 +265,7 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
     phone: "",
   });
   const isInStock =
+    !productData.isArchived &&
     productData.isInStoke !== false &&
     !!productData.variantId &&
     !!productData.sizes?.length;
@@ -426,7 +431,7 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
               : "bg-neutral-800 text-white"
           }`}
         >
-          {isInStock ? "New" : "Out of Stock"}
+          {productData.isNew ? "New" : isInStock ? "In stock" : "Out of Stock"}
         </div>
         <h1 className="text-3xl font-serif mb-1 text-neutral-800">
           {productData.name}
@@ -435,10 +440,14 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
           SKU: {productData.sku}
         </p>
         <p className="text-xl text-primary font-medium mb-4">
-          <ShowProductPrice price={getProdcutPrice()} />
+          {getProdcutPrice() > 0 ? (
+            format(getProdcutPrice())
+          ) : (
+            "Coming soon"
+          )}
           {comparisonPrice && comparisonPrice > getProdcutPrice() ? (
             <del className="ml-3 text-sm text-muted-foreground">
-              <ShowProductPrice price={comparisonPrice} />
+              {format(comparisonPrice)}
             </del>
           ) : null}
         </p>
@@ -823,23 +832,31 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
       {/* Features */}
       <div className="grid grid-cols-3 gap-2 text-center text-[10px] text-neutral-500 uppercase tracking-wide">
         <div className="bg-[#f9f9f9] py-4 flex flex-col items-center gap-1">
-          <span className="text-primary mb-1">🚚</span>
+          <span className="text-primary mb-1">
+            <Truck />
+          </span>
           <span className="font-semibold text-neutral-700">Free Shipping</span>
-          <span className="text-[9px] capitalize text-neutral-400">
+          <span className="text-[9px] capitalize text-neutral-600">
             Across India
           </span>
         </div>
         <div className="bg-[#f9f9f9] py-4 flex flex-col items-center gap-1">
-          <span className="text-primary mb-1">↺</span>
-          <span className="font-semibold text-neutral-700">5-Day Returns (India)</span>
-          <span className="text-[9px] capitalize text-neutral-400">
+          <span className="text-primary mb-1">
+            <RotateCcw />
+          </span>
+          <span className="font-semibold text-neutral-700">
+            5-Day Returns (India)
+          </span>
+          <span className="text-[9px] capitalize text-neutral-600">
             From Delivery
           </span>
         </div>
         <div className="bg-[#f9f9f9] py-4 flex flex-col items-center gap-1">
-          <span className="text-primary mb-1">🛡️</span>
+          <span className="text-primary mb-1">
+            <Shield />
+          </span>
           <span className="font-semibold text-neutral-700">Authentic</span>
-          <span className="text-[9px] capitalize text-neutral-400">
+          <span className="text-[9px] capitalize text-neutral-600">
             100% Genuine
           </span>
         </div>

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function LookbookPage() {
   return (
-    <main className="bg-background px-4 py-16 md:py-24">
+    <main className="bg-background px-4 pt-6 pb-16 md:pt-10 md:pb-24">
       <div className="container mx-auto">
         <div className="mx-auto max-w-3xl text-center mb-14">
           <p className="eyebrow mb-3">The Edit</p>

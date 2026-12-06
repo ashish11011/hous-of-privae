@@ -66,8 +66,7 @@ export const orderItem = pgTable("order_item", {
     .notNull()
     .references(() => order.id),
   productId: uuid("product_id")
-    .notNull()
-    .references(() => product.id),
+    .references(() => product.id, { onDelete: "set null" }),
   productVariantId: uuid("product_variant_id").references(() => productVarient.id, { onDelete: "set null" }),
   quantity: integer("quantity").notNull(),
   size: varchar("size"), // Optional

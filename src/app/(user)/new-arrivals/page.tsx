@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function NewArrivalsPage() {
   const products = await getNewProducts();
   return (
-    <main className="container mx-auto px-4 py-12 md:py-20">
+    <main className="container mx-auto px-4 pt-6 pb-12 md:pt-10 md:pb-20">
       <div className="text-center mb-12">
         <p className="eyebrow mb-3">The latest from our atelier</p>
         <h1 className="font-heading text-3xl md:text-5xl heading-rule">New Arrivals</h1>

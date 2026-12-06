@@ -16,7 +16,7 @@ export function EditorialPage({
 }) {
   return (
     <main className="bg-background text-foreground">
-      <section className="container mx-auto px-4 py-16 md:py-24">
+      <section className="container mx-auto px-4 pt-6 pb-16 md:pt-10 md:pb-24">
         <div className="mx-auto max-w-3xl text-center">
           <p className="eyebrow mb-3">{eyebrow}</p>
           <h1 className="font-heading text-4xl md:text-6xl heading-rule">

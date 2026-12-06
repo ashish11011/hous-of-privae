@@ -10,7 +10,7 @@ const page = async ({ params, searchParams }: any) => {
   const searchedProducts = await useGetSearchedProducts(searchString as string);
   // getsearched products
   return (
-    <div className=" mt-16">
+    <div className="pt-6 md:pt-10">
       {/* input search */}
       <SearchInput defValue={searchString as string} />
 

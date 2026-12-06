@@ -14,6 +14,7 @@ import {
   Phone,
   Ruler,
 } from "lucide-react";
+import { WHATSAPP_URL } from "@/const";
 
 const STUDIO_ADDRESS =
   "125, Gole Market Link Rd, Gole Market, Jawahar Nagar, Jaipur 302004";
@@ -647,7 +648,7 @@ export default function PrivaeFitForm() {
               privaecare@hausofprivae.com
             </a>
             <a
-              href="https://wa.me/917023117408"
+              href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 text-primary hover:underline"

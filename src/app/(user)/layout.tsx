@@ -7,6 +7,8 @@ import { MessageCircle } from "lucide-react";
 import { getAllCategories } from "@/lib/categoryHelper";
 import { getNavbarCollections } from "@/lib/collections";
 import AccountSync from "@/components/account/AccountSync";
+import { WHATSAPP_URL } from "@/const";
+import StorefrontBreadcrumbs from "@/components/StorefrontBreadcrumbs";
 
 // The storefront navigation reads live catalog and site settings.
 export const dynamic = "force-dynamic";
@@ -28,11 +30,12 @@ const layout = async ({ children }: { children: React.ReactNode }) => {
         collections={collections}
         categoryPriorities={categoryPriorities}
       />
+      <StorefrontBreadcrumbs />
       {children}
       <Footer />
 
       <Link
-        href={`https://wa.me/+917023117408`}
+        href={WHATSAPP_URL}
         target="_blank"
         data-storefront-concierge
         className="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-50"

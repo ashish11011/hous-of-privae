@@ -315,10 +315,34 @@ test("variant edits are atomic, retain IDs and protect cross-product ownership",
   setTestSession({ id: adminId, email: "bishnoi11011@gmail.com" });
 });
 
-test("removing variants preserves past order snapshots and archiving hides all storefront cards", async () => {
+test("removing variants and confirmed product deletion preserve past order snapshots", async () => {
   await updateProdcutInfoBySlug({ slug: catalogInput.slug, productDetails: { ...catalogInput, variants: [{ ...catalogVariants[0], images: [] }] } });
   assert.equal((await getProductByCategory(categoryId)).length, 1);
-  await deleteProductBySlug(catalogInput.slug);
+  const [catalogProduct] = await getProdcutInfoBySlug(catalogInput.slug);
+  const [collection] = await sql`insert into collections(name,slug,image) values ('Deletion test','deletion-test','/test.jpg') returning id`;
+  await sql`insert into collection_products(collection_id,product_id) values (${collection.id},${catalogProduct.id})`;
+  await sql`insert into category_product_priorities(category_id,product_id) values (${categoryId},${catalogProduct.id})`;
+  const snapshots = await sql`select id,checkout_snapshot from "order" where checkout_snapshot::text like ${`%${catalogInput.name}%`} order by id`;
+  assert.ok(snapshots.length > 0);
+  await sql.unsafe("create function reject_test_product_delete() returns trigger language plpgsql as $$ begin raise exception 'Simulated product delete failure'; end $$");
+  await sql.unsafe("create trigger reject_test_product_delete before delete on products for each row execute function reject_test_product_delete()");
+  await assert.rejects(deleteProductBySlug(catalogInput.slug, true), (error: any) => /Simulated product delete failure/.test(error.cause?.message ?? error.message));
+  assert.equal((await getProdcutInfoBySlug(catalogInput.slug))[0].variants.length, 1, "failed product deletion must restore its variants");
+  await sql.unsafe("drop trigger reject_test_product_delete on products");
+  await sql.unsafe("drop function reject_test_product_delete()");
+  await deleteProductBySlug(catalogInput.slug, true);
   assert.equal((await getProductByCategory(categoryId)).length, 0);
-  assert.equal((await getProdcutInfoBySlug(catalogInput.slug)).length, 1);
+  assert.equal((await getProdcutInfoBySlug(catalogInput.slug)).length, 0);
+  const [remaining] = await sql`select count(*)::int as count from product_varient where product_id = ${catalogProduct.id}`;
+  assert.equal(remaining.count, 0);
+  const detached = await sql`select product_id, product_variant_id from order_item where order_id in (select id from "order" where checkout_snapshot::text like ${`%${catalogInput.name}%`})`;
+  assert.ok(detached.length > 0);
+  assert.ok(detached.every(item => item.product_id === null && item.product_variant_id === null));
+  assert.deepEqual(await sql`select id,checkout_snapshot from "order" where checkout_snapshot::text like ${`%${catalogInput.name}%`} order by id`, snapshots);
+  const [memberships] = await sql`select (select count(*) from collection_products where product_id=${catalogProduct.id})::int as collections,(select count(*) from category_product_priorities where product_id=${catalogProduct.id})::int as categories`;
+  assert.deepEqual(memberships, { collections: 0, categories: 0 });
+  const detail = await getDetails(post({}), { params: Promise.resolve({ id: snapshots[0].id }) });
+  assert.equal(detail.status, 200);
+  const payload = await detail.json();
+  assert.equal(payload.order.items[0].name, catalogInput.name);
 });

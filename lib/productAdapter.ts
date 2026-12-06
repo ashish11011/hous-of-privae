@@ -19,12 +19,12 @@ export function compactProduct(input: typeof product.$inferSelect, variants: Pro
     strikethroughPrice: price?.strikethroughPrice ?? null,
     bannerImage: variants[0]?.bannerImage ?? "",
     images: variants[0]?.images ?? [],
-    sizes: visibleSizePrices(input.pricingConfig).map(row => row.size),
+    sizes: input.isArchived ? [] : visibleSizePrices(input.pricingConfig).map(row => row.size),
     colors: variants.map(variant => variant.color),
   };
 }
-export function variantCards(products: ProductRecord[]): ProductRecord[] {
-  return products.filter(product => visibleSizePrices(product.pricingConfig).length > 0)
+export function variantCards(products: ProductRecord[], { includeUnpriced = false } = {}): ProductRecord[] {
+  return products.filter(product => !product.isArchived && (includeUnpriced || visibleSizePrices(product.pricingConfig).length > 0))
     .flatMap(product => product.variants.map(variant => ({
       ...product, variantId: variant.id, bannerImage: variant.bannerImage,
       images: variant.images ?? [], colors: [variant.color],

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { getCollections } from "@/lib/collections";
 
 export const dynamic = "force-dynamic";
@@ -12,10 +12,9 @@ export const metadata = {
 export default async function CollectionPage() {
   const collections = await getCollections();
   return (
-    <main className="bg-background min-h-[65vh] px-5 py-8 md:px-10 md:py-12 lg:px-12">
+    <main className="bg-background min-h-[65vh] px-5 pb-8 md:px-10 md:pb-12 lg:px-12">
       <div className="max-w-[1500px] mx-auto">
-        <Link href="/" className="inline-flex items-center gap-3 text-muted-foreground font-body text-[10px] md:text-xs tracking-[0.25em] uppercase"><ArrowLeft size={15} />Back to home</Link>
-        <header className="text-center pt-12 pb-14 md:pt-14 md:pb-20">
+        <header className="text-center pt-6 pb-14 md:pt-10 md:pb-20">
           <p className="text-gold font-body text-[10px] md:text-xs tracking-[0.35em] uppercase">The House Archive</p>
           <h1 className="font-heading text-5xl md:text-7xl mt-4">The Collections</h1>
           <div className="w-12 h-px bg-gold/60 mx-auto my-6" />

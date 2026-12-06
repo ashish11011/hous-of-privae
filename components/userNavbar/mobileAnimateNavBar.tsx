@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import React from "react";
 import { Separator } from "../ui/separator";
+import { categoryHref } from "@/lib/newArrivals";
 
 const MobileAnimateNavBar = ({ isMobileNavOpen, setIsMobileNavOpen }: any) => {
   const contactIconsDetails = [
@@ -53,7 +54,7 @@ const MobileAnimateNavBar = ({ isMobileNavOpen, setIsMobileNavOpen }: any) => {
             }}
           >
             {navBarItems.map((item, idx: number) => (
-              <Link key={idx} href={`/category/${item.slug}`}>
+              <Link key={idx} href={categoryHref(item)}>
                 <motion.div
                   variants={{
                     hidden: { opacity: 0, y: 10 },

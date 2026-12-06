@@ -17,6 +17,7 @@ import {
 import { PriorityOrderList, prioritiesFromOrder, type OrderableItem } from "@/components/admin/PriorityOrderList";
 import { CategoryProductOrder } from "@/components/admin/CategoryProductOrder";
 import { Textarea } from "@/components/ui/textarea";
+import { isNewArrivalCategory } from "@/lib/newArrivals";
 
 type Category = {
   id?: string;
@@ -342,7 +343,8 @@ export default function CategoriesAdminPage() {
                       <TableCell>{category.isActive ? "Active" : "Hidden"}</TableCell>
                       <TableCell>
                         <div className="flex justify-end gap-2">
-                          {category.id?.length === 36 && (
+                          {isNewArrivalCategory(category) && <p className="text-sm text-muted-foreground">Manage new arrivals with each product’s New arrival checkbox.</p>}
+                          {category.id?.length === 36 && !isNewArrivalCategory(category) && (
                             <Button type="button" variant="outline" size="sm" onClick={() => setOrderCategory({ id: category.id!, name: category.name })}>
                               Arrange Products
                             </Button>

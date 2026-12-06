@@ -6,6 +6,7 @@ import { categoryPriority, categoryTable } from "@/db/schema";
 import { CATEGORY_1, CATEGORY_2, moreSidebarCategories } from "@/const";
 import { db } from "./db";
 import { isMissingDatabaseObject } from "./databaseSchemaStatus";
+import { z } from "zod";
 
 export type CategoryRecord = typeof categoryTable.$inferSelect;
 
@@ -83,7 +84,9 @@ export async function getCategoryBySlugOrId(value: string) {
     const [category] = await db
       .select()
       .from(categoryTable)
-      .where(or(eq(categoryTable.id, value), eq(categoryTable.slug, value)))
+      .where(z.guid().safeParse(value).success
+        ? or(eq(categoryTable.id, value), eq(categoryTable.slug, value))
+        : eq(categoryTable.slug, value))
       .limit(1);
 
     if (category) return category;

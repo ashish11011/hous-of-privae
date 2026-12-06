@@ -8,7 +8,7 @@ const page = async () => {
     : productsData?.products || [];
 
   return (
-    <div className="  container gap-y-16 w-full mx-auto py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="container gap-y-16 w-full mx-auto px-4 pt-6 pb-12 md:pt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       {products?.map((prodcutItem: any, idx: number) => {
         return (
           <ProductCard

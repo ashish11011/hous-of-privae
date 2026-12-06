@@ -1,15 +1,24 @@
-// import { ProductCard } from "@/components/ProductCard";
-import { productItemData } from "@/const/data/product";
-import React from "react";
+import type { Metadata } from "next";
+import { getAllCategories } from "@/lib/categoryHelper";
+import { Categories } from "../Categories";
 
-const Page = () => {
-  return (
-    <div className=" py-12 px-6 grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-      {/* {productItemData.map((item, idx) => {
-        return <ProductCard className=" lg:w-full" itemData={item} key={idx} />;
-      })} */}
-    </div>
-  );
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Shop by Category | Haus of Privae",
+  description: "Explore all Haus of Privae categories and find pieces for every occasion.",
+  alternates: { canonical: "https://www.hausofprivae.com/category" },
 };
 
-export default Page;
+export default async function CategoryPage() {
+  const allCategories = await getAllCategories();
+  const categories = allCategories
+    .filter((category) => category.isActive)
+    .map(({ id, name, slug, image, tagline }) => ({ id, name, slug, image, tagline }));
+
+  return (
+    <main className="min-h-[60vh] bg-background">
+      <Categories categories={categories} isPage />
+    </main>
+  );
+}

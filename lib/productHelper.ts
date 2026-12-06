@@ -1,14 +1,15 @@
 "use server";
 import { getOrderAdmin } from "@/lib/auth/admin";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "./db";
 import { product, productVarient } from "@/db/productSchema";
 import { getOrderedCategoryProducts } from "./categoryProducts";
 import { loadCatalog } from "./productCatalog";
 import { variantCards } from "./productAdapter";
-import { pricingConfigSchema, lowestVisiblePrice } from "./productPricing";
+import { pricingConfigSchema, lowestVisiblePrice, isProductArchived } from "./productPricing";
 import { getAllCategories, type CategoryRecord } from "./categoryHelper";
 import { z } from "zod";
+import { isNewArrivalCategory } from "./newArrivals";
 
 const variantSchema = z.object({
   id: z.string().uuid().optional(), color: z.string().trim().min(1).max(100),
@@ -41,6 +42,12 @@ async function saveProduct(data: unknown, slug?: string) {
       const [existing] = await tx.select().from(product).where(eq(product.slug, slug)).for("update");
       if (!existing) throw new Error("Product not found");
       id = existing.id;
+      if (isProductArchived(existing)) {
+        values.pricingConfig = fields.pricingConfig.map(row => ({
+          ...row, wasVisibleBeforeArchive: row.isVisible, isVisible: false,
+        }));
+        values.sizes = [];
+      }
       await tx.update(product).set(values).where(eq(product.id, id));
     } else {
       const [created] = await tx.insert(product).values(values).returning({ id: product.id });
@@ -70,16 +77,23 @@ export async function getProductByCategory(categoryID: string) {
   return variantCards(await getOrderedCategoryProducts(categoryID));
 }
 export async function getNewProducts() {
-  return variantCards(await loadCatalog(eq(product.isNew, true)));
+  return variantCards(await loadCatalog(and(eq(product.isNew, true), eq(product.isArchived, false))), { includeUnpriced: true });
 }
 export async function getSimillarProducts(categoryID: string, currentProductSlug: string) {
   const products = variantCards(await loadCatalog()).filter(item => item.slug !== currentProductSlug);
   return products.sort((a, b) => Number(b.categoryId1 === categoryID) - Number(a.categoryId1 === categoryID)).slice(0, 4);
 }
-export async function deleteProductBySlug(slug: string) {
+export async function deleteProductBySlug(slug: string, confirmed = false) {
   if (!await getOrderAdmin()) throw new Error("Admin sign-in is required.");
-  // Archive by hiding every size; retain product IDs and historical order links.
-  return db.update(product).set({ pricingConfig: [], sizes: [], isInStoke: false, updatedAt: new Date() }).where(eq(product.slug, slug));
+  if (confirmed !== true) throw new Error("Confirm product deletion before proceeding.");
+  return db.transaction(async tx => {
+    const [existing] = await tx.select().from(product).where(eq(product.slug, slug)).for("update");
+    if (!existing) throw new Error("Product not found");
+    // Variant wishlist entries cascade; order references become null while purchase snapshots remain.
+    await tx.delete(productVarient).where(eq(productVarient.productId, existing.id));
+    await tx.delete(product).where(eq(product.id, existing.id));
+    return existing;
+  });
 }
 
 async function normalizeProductCategoryIds<T extends Record<string, any>>(data: T) {
@@ -119,5 +133,5 @@ function resolveCategoryId(
         item.name.toLowerCase() === normalizedValue)
   );
 
-  return category?.id ?? null;
+  return category && !isNewArrivalCategory(category) ? category.id : null;
 }

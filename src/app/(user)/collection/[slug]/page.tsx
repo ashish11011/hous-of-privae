@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getCollectionBySlug } from "@/lib/collections";
@@ -26,9 +26,9 @@ export default async function CollectionDetail({ params }: Props) {
   if (!item) notFound();
   const pieces = new Set(item.products.map(product => product.id)).size;
   return <main className="bg-background min-h-[65vh] pb-20">
-    <div className="container mx-auto px-5 md:px-10 pt-8 md:pt-12">
-      <Link href="/collection" className="inline-flex items-center gap-3 text-muted-foreground font-body text-[10px] md:text-xs tracking-[0.25em] uppercase"><ArrowLeft size={15} />All collections</Link>
-      <header className="text-center max-w-3xl mx-auto py-12 md:py-16">
+    <Breadcrumbs items={[{ label: "Collections", href: "/collection" }, { label: item.name }]} />
+    <div className="container mx-auto px-5 md:px-10">
+      <header className="text-center max-w-3xl mx-auto pt-6 pb-12 md:pt-10 md:pb-16">
         <p className="font-body text-gold text-xs tracking-[0.3em] uppercase">{item.label || "The House Collection"}</p>
         <h1 className="font-heading text-5xl md:text-7xl mt-4">{item.name}</h1>
         {item.tagline && <p className="font-body text-gold text-[10px] md:text-xs tracking-[0.25em] uppercase mt-6">{item.tagline}</p>}

@@ -24,6 +24,7 @@ const paths = [
   "/track",
   "/atelier/glossary",
   "/product",
+  "/new-arrivals",
   "/collection",
   "/privacy",
   "/privacy-policy",
@@ -45,7 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const [catalog, collections] = await Promise.all([loadCatalog(), getNavbarCollections()]);
-  const productData = catalog.filter(item => item.variants.length && visibleSizePrices(item.pricingConfig).length);
+  const productData = catalog.filter(item => !item.isArchived && item.variants.length && visibleSizePrices(item.pricingConfig).length);
 
   const productDataEnteries = productData.map((product) => ({
     url: `${baseUrl}/product/${product.slug}/`,

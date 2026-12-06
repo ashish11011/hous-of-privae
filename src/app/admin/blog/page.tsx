@@ -24,7 +24,9 @@ export default async function AdminBlogPage() {
       <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Blogs</h1>
-          <p className="text-sm text-muted-foreground">Create, edit, publish, hide, and delete blog articles.</p>
+          <p className="text-sm text-muted-foreground">
+            Create, edit, publish, hide, and delete blog articles.
+          </p>
         </div>
         <Button asChild>
           <Link href="/admin/blog/new">
@@ -49,7 +51,10 @@ export default async function AdminBlogPage() {
           <TableBody>
             {blogs.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-28 text-center text-sm text-muted-foreground">
+                <TableCell
+                  colSpan={6}
+                  className="h-28 text-center text-sm text-muted-foreground"
+                >
                   No blogs yet.
                 </TableCell>
               </TableRow>
@@ -68,8 +73,13 @@ export default async function AdminBlogPage() {
                         <div className="h-14 w-20 border bg-muted" />
                       )}
                       <div>
-                        <p className="font-medium">{blog.title || "Untitled"}</p>
-                        <p className="line-clamp-1 text-xs text-muted-foreground">{blog.metaDescription || "No description"}</p>
+                        <p className="font-medium">
+                          {blog.title || "Untitled"}
+                        </p>
+                        <p className="line-clamp-1 text-xs text-muted-foreground">
+                          {blog.metaDescription?.slice(0, 40) ||
+                            "No description"}
+                        </p>
                       </div>
                     </div>
                   </TableCell>
@@ -77,11 +87,17 @@ export default async function AdminBlogPage() {
                   <TableCell>{blog.date || "-"}</TableCell>
                   <TableCell>
                     <Badge variant={blog.isVisible ? "default" : "secondary"}>
-                      {blog.isVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                      {blog.isVisible ? (
+                        <Eye size={12} />
+                      ) : (
+                        <EyeOff size={12} />
+                      )}
                       {blog.isVisible ? "Visible" : "Hidden"}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-xs text-muted-foreground">{blog.slug || "-"}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">
+                    {blog.slug || "-"}
+                  </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
                       <Button asChild variant="outline" size="sm">

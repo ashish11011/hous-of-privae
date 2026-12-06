@@ -7,12 +7,12 @@ import NotesFromJaipur from "./NoteFromJaipur";
 import WatchTheMaisonSection from "./WatchTheMaisonSection";
 import LandingFilmSection from "./LandingFilmSection";
 import { getAllCategories } from "@/lib";
+import { isNewArrivalCategory } from "@/lib/newArrivals";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const restricedCategory = [
-    "new-aravials",
     "clearance",
     "best-seller",
     "aarambh",
@@ -23,6 +23,7 @@ export default async function Home() {
       (cat) =>
         cat.level === 1 &&
         cat.isActive &&
+        !isNewArrivalCategory(cat) &&
         !restricedCategory.includes(cat.slug),
     )
     .map((cat) => ({

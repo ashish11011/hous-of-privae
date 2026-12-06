@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 
 export default function FaqsPage() {
   return (
-    <main className="bg-background px-4 py-16 md:py-24 text-foreground">
+    <main className="bg-background px-4 pt-6 pb-16 md:pt-10 md:pb-24 text-foreground">
       {/* <FaqSection /> */}
     </main>
   );
