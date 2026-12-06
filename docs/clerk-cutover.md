@@ -9,3 +9,22 @@ The storefront uses Clerk for authentication. The custom burgundy screens cover 
 5. Verify email registration and code delivery, password reset, Google and Apple, checkout return URLs, sign-out, and admin access in the selected instance.
 
 Clerk sign-in creates a store account on first use or links to the single existing store record that matches the verified primary email. Orders, Circle points, and saved details use the store account ID. Admin access requires a matching Clerk-verified email on the admin allowlist.
+
+## Existing account linked to an older Clerk user
+
+The `clerk_identities` table allows one Clerk identity per store account. Switching
+Clerk instances or deleting and recreating a Clerk user can leave an older user ID
+against the same store email. Previously this made `/admin` fail before the admin
+allowlist check with "The store account is already linked to another Clerk identity."
+
+With a live Clerk secret key, the session resolver now checks the previous user ID
+using the current instance's Clerk Backend API. It replaces the link only when the
+incoming user's primary email is verified and matches the store email, and Clerk
+returns a user-not-found 404 for the previous identity. The store account ID and all
+associated data remain intact. Development keys cannot replace an existing link.
+No schema migration or manual deletion of account links is needed for this recovery.
+
+An identity that still exists in the current Clerk instance remains protected.
+Network failures, invalid keys, and rate limits never authorize replacing a link.
+Use separate store databases for Clerk development and production instances to keep
+test accounts and production account links isolated.

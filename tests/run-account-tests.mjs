@@ -26,6 +26,7 @@ try {
       "@/lib/email/ses": fixture,
       "@/lib/razorpay": fixture,
       "@/lib/auth/store-session": fixture,
+      "@clerk/nextjs/server": path.resolve("tests/fixtures/clerk-users.ts"),
     },
   });
   const result = spawnSync(

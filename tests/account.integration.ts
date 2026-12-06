@@ -15,7 +15,11 @@ import {
 } from "../db/giftCardSchema";
 import { orderTable, userTable } from "../db/schema";
 import { db } from "../lib/db";
-import { resolveClerkAccount } from "../lib/auth/clerk-account";
+import { getClerkStoreSession, resolveClerkAccount } from "../lib/auth/clerk-account";
+import { ClerkAPIResponseError } from "@clerk/nextjs/errors";
+import type { User } from "@clerk/nextjs/server";
+import { clerkTestUsers, clerkUserLookups } from "./fixtures/clerk-users";
+import { isAdminEmail } from "../lib/auth/adminEmails";
 import { accountReturnUrl } from "../lib/auth/return-url";
 import {
   getCircleSummary,
@@ -103,6 +107,7 @@ before(async () => {
   await sql`insert into product_varient(id,product_id,color,banner_image) values (${VARIANT},${PRODUCT},'Gold','/refined/category-sarees.jpg')`;
   process.env.RAZORPAY_WEBHOOK_SECRET = "account-webhook-secret";
   process.env.RAZORPAY_KEY_SECRET = "account-api-secret";
+  process.env.CLERK_SECRET_KEY = "sk_live_account_test_fixture";
 });
 after(async () => {
   await sql.end();
@@ -204,6 +209,141 @@ test("Clerk links a legacy account once and keeps the store ID after an email ch
   ]);
   assert.equal(newAccount.name, "New Member");
   assert.equal(newAccount.id, repeated.id);
+});
+
+function testClerkUser(id: string, email: string, verified = true) {
+  return {
+    id,
+    fullName: "Clerk Name",
+    primaryEmailAddress: {
+      emailAddress: email,
+      verification: { status: verified ? "verified" : "unverified" },
+    },
+  } as Pick<User, "id" | "fullName" | "primaryEmailAddress">;
+}
+
+async function seedClerkLink(email: string) {
+  const id = randomUUID();
+  const oldIdentityId = `user_old_${id}`;
+  await sql`insert into users (id,name,email,loyalty_points,address_line_1) values (${id},'Existing Member',${email},123,'Existing address')`;
+  await sql`insert into clerk_identities (clerk_user_id,user_id) values (${oldIdentityId},${id})`;
+  return { id, oldIdentityId };
+}
+
+test("a verified admin recovers a stale Clerk link without changing the store account or saved data", async () => {
+  const email = "privaecare@hausofprivae.com";
+  const { id, oldIdentityId } = await seedClerkLink(email);
+  const newIdentityId = `user_live_${id}`;
+  const before = await sql`select * from users where id=${id}`;
+  clerkTestUsers.set(newIdentityId, testClerkUser(newIdentityId, ` ${email.toUpperCase()} `));
+  clerkTestUsers.set(oldIdentityId, null);
+
+  const session = await getClerkStoreSession(newIdentityId);
+  assert.equal(session?.id, id);
+  assert.equal(session?.adminEmail, email);
+  assert.equal(isAdminEmail(session?.adminEmail), true);
+  assert.deepEqual(await sql`select * from users where id=${id}`, before);
+  const links = await sql`select clerk_user_id from clerk_identities where user_id=${id}`;
+  assert.deepEqual(links.map(row => row.clerk_user_id), [newIdentityId]);
+
+  const lookups = clerkUserLookups.length;
+  assert.equal((await getClerkStoreSession(newIdentityId))?.id, id);
+  assert.deepEqual(clerkUserLookups.slice(lookups), [newIdentityId]);
+});
+
+test("an existing Clerk identity cannot be replaced by another verified identity", async () => {
+  const email = "active-clerk-link@example.com";
+  const { id, oldIdentityId } = await seedClerkLink(email);
+  const newIdentityId = `user_conflicting_${id}`;
+  clerkTestUsers.set(newIdentityId, testClerkUser(newIdentityId, email));
+  clerkTestUsers.set(oldIdentityId, testClerkUser(oldIdentityId, "changed-email@example.com"));
+  await assert.rejects(getClerkStoreSession(newIdentityId), /already linked/);
+  const [link] = await sql`select clerk_user_id from clerk_identities where user_id=${id}`;
+  assert.equal(link.clerk_user_id, oldIdentityId);
+});
+
+test("unverified incoming email cannot recover a stale identity", async () => {
+  const email = "unverified-clerk-link@example.com";
+  const { id, oldIdentityId } = await seedClerkLink(email);
+  const newIdentityId = `user_unverified_${id}`;
+  clerkTestUsers.set(newIdentityId, testClerkUser(newIdentityId, email, false));
+  clerkTestUsers.set(oldIdentityId, null);
+  const lookups = clerkUserLookups.length;
+  assert.equal(await getClerkStoreSession(newIdentityId), null);
+  assert.deepEqual(clerkUserLookups.slice(lookups), [newIdentityId]);
+  const [link] = await sql`select clerk_user_id from clerk_identities where user_id=${id}`;
+  assert.equal(link.clerk_user_id, oldIdentityId);
+});
+
+test("development keys cannot replace a production account link", async () => {
+  const email = "development-clerk-link@example.com";
+  const { id, oldIdentityId } = await seedClerkLink(email);
+  const newIdentityId = `user_development_${id}`;
+  clerkTestUsers.set(newIdentityId, testClerkUser(newIdentityId, email));
+  clerkTestUsers.set(oldIdentityId, null);
+  const previousKey = process.env.CLERK_SECRET_KEY;
+  process.env.CLERK_SECRET_KEY = "sk_test_account_test_fixture";
+  try {
+    const lookups = clerkUserLookups.length;
+    await assert.rejects(getClerkStoreSession(newIdentityId), /already linked/);
+    assert.deepEqual(clerkUserLookups.slice(lookups), [newIdentityId]);
+    const [link] = await sql`select clerk_user_id from clerk_identities where user_id=${id}`;
+    assert.equal(link.clerk_user_id, oldIdentityId);
+  } finally {
+    process.env.CLERK_SECRET_KEY = previousKey;
+  }
+});
+
+test("Clerk outages, invalid keys, rate limits, and unrelated 404 errors cannot trigger recovery", async () => {
+  const email = "failed-clerk-lookup@example.com";
+  const { id, oldIdentityId } = await seedClerkLink(email);
+  const newIdentityId = `user_retry_${id}`;
+  clerkTestUsers.set(newIdentityId, testClerkUser(newIdentityId, email));
+  const errors = [
+    new Error("Clerk network unavailable"),
+    ...[401, 403, 429, 500].map(status => new ClerkAPIResponseError("Lookup failed", {
+      status, data: [{ code: "resource_not_found", message: "Lookup failed" }],
+    })),
+    new ClerkAPIResponseError("Unexpected missing resource", {
+      status: 404, data: [{ code: "unexpected_resource", message: "Not a missing user" }],
+    }),
+    Object.assign(new Error("Untrusted 404"), { status: 404 }),
+  ];
+  for (const error of errors) {
+    clerkTestUsers.set(oldIdentityId, error);
+    await assert.rejects(getClerkStoreSession(newIdentityId), error);
+    const [link] = await sql`select clerk_user_id from clerk_identities where user_id=${id}`;
+    assert.equal(link.clerk_user_id, oldIdentityId);
+  }
+});
+
+test("concurrent stale-link recovery keeps one identity and the same store account", async () => {
+  const email = "concurrent-clerk-recovery@example.com";
+  const { id, oldIdentityId } = await seedClerkLink(email);
+  const newIdentityId = `user_concurrent_${id}`;
+  clerkTestUsers.set(newIdentityId, testClerkUser(newIdentityId, email));
+  clerkTestUsers.set(oldIdentityId, null);
+  const sessions = await Promise.all([
+    getClerkStoreSession(newIdentityId),
+    getClerkStoreSession(newIdentityId),
+  ]);
+  assert.deepEqual(sessions.map(session => session?.id), [id, id]);
+  const links = await sql`select clerk_user_id from clerk_identities where user_id=${id}`;
+  assert.deepEqual(links.map(row => row.clerk_user_id), [newIdentityId]);
+});
+
+test("competing incoming identities cannot both replace a stale link", async () => {
+  const email = "competing-clerk-recovery@example.com";
+  const { id, oldIdentityId } = await seedClerkLink(email);
+  const identities = [`user_competing_a_${id}`, `user_competing_b_${id}`];
+  for (const identityId of identities) clerkTestUsers.set(identityId, testClerkUser(identityId, email));
+  clerkTestUsers.set(oldIdentityId, null);
+  const results = await Promise.allSettled(identities.map(getClerkStoreSession));
+  assert.equal(results.filter(result => result.status === "fulfilled").length, 1);
+  assert.equal(results.filter(result => result.status === "rejected").length, 1);
+  const winner = results.findIndex(result => result.status === "fulfilled");
+  const [link] = await sql`select clerk_user_id from clerk_identities where user_id=${id}`;
+  assert.equal(link.clerk_user_id, identities[winner]);
 });
 
 test("authentication returns to storefront paths and rejects external redirects", () => {
