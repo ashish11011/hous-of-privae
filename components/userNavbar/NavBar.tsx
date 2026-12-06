@@ -245,14 +245,14 @@ export default function NavBar({
                 ]}
                 onClick={closeMenu}
               /> */}
-              {sessionStatus === "unauthenticated" && (
+              {sessionStatus !== "loading" && (
                 <div className="md:col-span-2 border-t border-white/30 pt-5 mt-2">
                   <Link
-                    href="/auth/login"
+                    href={sessionStatus === "authenticated" ? "/profile" : "/auth/login"}
                     onClick={closeMenu}
                     className="text-sm tracking-[0.15em] uppercase font-body transition-colors"
                   >
-                    Sign In / Create Account
+                    {sessionStatus === "authenticated" ? "My Account" : "Sign In / Create Account"}
                   </Link>
                 </div>
               )}
