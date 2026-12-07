@@ -7,7 +7,7 @@ export default function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   return (
     <nav
       aria-label="Breadcrumb"
-      className="container mx-auto px-4 py-4 font-body text-xs leading-6 text-muted-foreground md:px-6 md:py-5"
+      className="container mx-auto mt-4 px-4 py-4 font-body text-xs leading-6 text-muted-foreground md:mt-6 md:px-6 md:py-5"
     >
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
         {trail.map((item, index) => {

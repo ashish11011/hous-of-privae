@@ -183,7 +183,7 @@ const Footer = () => {
       href: "/bespoke",
     },
     { label: "Privae Experience — Gift Card", href: "/gifting" },
-    { label: "Privae Circle", href: "/loyalty-points" },
+    { label: "Privae Circle", href: "/privae-circle" },
     {
       label: "Shipping & Delivery",
       href: "/shipping",

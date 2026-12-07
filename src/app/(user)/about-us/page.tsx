@@ -164,7 +164,7 @@ export default function AboutPage() {
               {
                 title: "Privae Circle",
                 description: "Our membership for connoisseurs",
-                href: "/loyalty-points",
+                href: "/privae-circle",
               },
               {
                 title: "Privae Concierge",

@@ -35,7 +35,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import {
-  ArrowLeft,
   Copy,
   Link2,
   Mail,
@@ -495,11 +494,7 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
           SKU: {productData.sku}
         </p>
         <p className="text-xl text-primary font-medium mb-4">
-          {getProdcutPrice() > 0 ? (
-            format(getProdcutPrice())
-          ) : (
-            "Coming soon"
-          )}
+          {getProdcutPrice() > 0 ? format(getProdcutPrice()) : "Coming soon"}
           {comparisonPrice && comparisonPrice > getProdcutPrice() ? (
             <del className="ml-3 text-sm text-muted-foreground">
               {format(comparisonPrice)}
@@ -560,7 +555,7 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
             Color
           </p>
           {productColors.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col flex-wrap gap-2">
               {productColors.map((colorVariant) => (
                 <button
                   type="button"
@@ -580,10 +575,10 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
                   }`}
                   aria-label={`Select color ${colorVariant.color}`}
                 >
-                  <span
+                  {/* <span
                     className="size-6 border border-neutral-200"
                     style={{ backgroundColor: colorVariant.color }}
-                  />
+                  /> */}
                   <span className="text-xs">{colorVariant.color}</span>
                 </button>
               ))}
@@ -802,7 +797,11 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
                 className="group flex min-w-0 flex-col items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
               >
                 <span className="flex size-11 items-center justify-center rounded-full bg-[#ebe5dd] transition-colors group-hover:bg-[#e0d7cc]">
-                  <Icon size={18} aria-hidden="true" className={iconClassName} />
+                  <Icon
+                    size={18}
+                    aria-hidden="true"
+                    className={iconClassName}
+                  />
                 </span>
                 <span className="font-body text-[8px] uppercase leading-4 tracking-[0.14em] text-neutral-500">
                   {label}
@@ -812,7 +811,11 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
           </div>
           <div className="border-t border-[#e7dfd4] pt-4">
             <div className="flex items-center gap-2 bg-[#ebe5dd] p-1.5 pl-2.5">
-              <Link2 size={12} aria-hidden="true" className="shrink-0 text-primary" />
+              <Link2
+                size={12}
+                aria-hidden="true"
+                className="shrink-0 text-primary"
+              />
               <input
                 aria-label="Product link"
                 readOnly
@@ -903,7 +906,7 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
           <span className="text-primary mb-1">
             <Truck />
           </span>
-          <span className="font-semibold text-neutral-700">Free Shipping</span>
+          <span className=" text-neutral-700">Free Shipping</span>
           <span className="text-[9px] capitalize text-neutral-600">
             Across India
           </span>
@@ -912,9 +915,7 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
           <span className="text-primary mb-1">
             <RotateCcw />
           </span>
-          <span className="font-semibold text-neutral-700">
-            5-Day Returns (India)
-          </span>
+          <span className=" text-neutral-700">5-Day Returns (India)</span>
           <span className="text-[9px] capitalize text-neutral-600">
             From Delivery
           </span>
@@ -923,7 +924,7 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
           <span className="text-primary mb-1">
             <Shield />
           </span>
-          <span className="font-semibold text-neutral-700">Authentic</span>
+          <span className=" text-neutral-700">Authentic</span>
           <span className="text-[9px] capitalize text-neutral-600">
             100% Genuine
           </span>
